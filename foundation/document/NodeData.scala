@@ -35,6 +35,7 @@ object NodeData {
   }
 }
 
+// TODO: collapse into NodeData branch
 case class ExternalNodeReference(
   documentUrl: String,
   documentVersionId: Int,

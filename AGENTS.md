@@ -47,6 +47,7 @@
   be `p` for a point or `t` for a token when context makes it obvious.
   Function parameters and local values in longer bodies sit in between —
   prefer the word. Established domain terms (`url`, `id`) are fine.
+- **For Comprehensions**: Prefer for-comprehensions over direct calls to `flatMap` and `map` for readability.
 
 ## Build & test
 
