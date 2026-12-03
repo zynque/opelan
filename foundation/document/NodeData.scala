@@ -20,6 +20,7 @@ object NodeData {
   // node was derived from. Not a link within the containing document —
   // the source document is a different address space, so compact never
   // remaps it.
+  // TODO: Consider a distinct derived tree NodeData type
   case class SourceRef(nodeId: Int) extends NodeData
 
   // A typed gap: text that did not fit the language's grammar, kept

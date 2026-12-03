@@ -48,6 +48,7 @@
   Function parameters and local values in longer bodies sit in between —
   prefer the word. Established domain terms (`url`, `id`) are fine.
 - **For Comprehensions**: Prefer for-comprehensions over direct calls to `flatMap` and `map` for readability.
+- **Short Lines**: Avoid one-liners with multiple steps like `a.map().flatmap().filter()` etc. Instead introduce intermediate variables for better readability and/or use for comprehensions.
 
 ## Build & test
 
