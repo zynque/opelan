@@ -25,6 +25,7 @@ object NodeDataText {
     case NodeData.FloatData(f)         => f.toString
     case NodeData.InternalNodeRef(id)  => s"ref:$id"
     case NodeData.ExternalNodeRef(ref) => s"ref:${refText(ref)}"
+    case NodeData.Import(ref)          => s"import:${refText(ref)}"
     case NodeData.SourceRef(id)        => s"src:$id"
     case NodeData.GapData(text)        => s"?$text"
   }

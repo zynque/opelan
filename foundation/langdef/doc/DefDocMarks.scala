@@ -74,7 +74,7 @@ private def plainMark(line: String): LineMark =
     case NodeData.IntData(_) | NodeData.FloatData(_) =>
       LineMark("cm-number")
     case NodeData.InternalNodeRef(_) | NodeData.ExternalNodeRef(_) |
-        NodeData.SourceRef(_) => LineMark("cm-ref")
+        NodeData.SourceRef(_) | NodeData.Import(_) => LineMark("cm-ref")
     case NodeData.GapData(_) => LineMark("cm-gap")
     case NodeData.StringData(_) => LineMark("cm-unmatched")
   }

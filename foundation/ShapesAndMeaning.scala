@@ -8,8 +8,6 @@ import opelan.foundation.document.NodeData.InternalNodeRef
 import opelan.foundation.document.NodeData.GapData
 import opelan.foundation.document.ExternalNodeReference
 import opelan.foundation.document.store.Store
-import opelan.foundation.document.typed.externalRefOf
-import opelan.foundation.document.typed.isImportEntry
 
 import scala.collection.mutable
 
@@ -73,11 +71,12 @@ def interpretInDocument(ref: ExternalNodeReference,
                         perspectiveId: Int,
                         visiting: Set[ExternalNodeReference],
                         documentCache: RuntimeDocumentCache,
-                        cache: RuntimeCache): Meaning =
+                        cache: RuntimeCache): Meaning = {
   if (visiting.contains(ref)) gapMeaning(InterpretationGap.CyclicReference(ref))
   else documentCache.meanings.getOrElseUpdate(
     (ref.nodeId, perspectiveId),
     interpretNode(ref, perspectiveId, visiting + ref, documentCache, cache))
+}
 
 def interpretNode(ref: ExternalNodeReference,
              perspectiveId: Int,
@@ -85,32 +84,33 @@ def interpretNode(ref: ExternalNodeReference,
              documentCache: RuntimeDocumentCache,
              cache: RuntimeCache): Meaning = {
   def interpret(data: NodeData): Meaning = data match {
+    case NodeData.Import(targetRef) =>
+      val referent = dereferenceExternal(targetRef, visiting, cache)
+      applyInterpreter(referent, ref, perspectiveId, visiting, documentCache, cache)
     case NodeData.InternalNodeRef(targetNodeId) =>
-      val referent = dereferenceInternal(targetNodeId, perspectiveId, visiting, documentCache, cache)
-      applyToChildren(referent, ref, perspectiveId, visiting, documentCache, cache)
+      val referent = dereferenceInternal(targetNodeId, visiting, documentCache, cache)
+      applyInterpreter(referent, ref, perspectiveId, visiting, documentCache, cache)
     case NodeData.ExternalNodeRef(targetRef) =>
-      val referent = dereferenceExternal(targetRef, perspectiveId, visiting, cache)
-      applyToChildren(referent, ref, perspectiveId, visiting, documentCache, cache)
+      val referent = dereferenceExternal(targetRef, visiting, cache)
+      applyInterpreter(referent, ref, perspectiveId, visiting, documentCache, cache)
     case value => DetachedNode.leaf(value)
   }
 
   documentCache.document.getNode(ref.nodeId) match {
-    case Some(node) => interpret(node.data)
     case None => gapMeaning(InterpretationGap.MissingNode(ref))
+    case Some(node) => interpret(node.data)
   }
 }
 
 def dereferenceExternal(ref: ExternalNodeReference,
-                        perspectiveId: Int,
                         visiting: Set[ExternalNodeReference],
                         cache: RuntimeCache): Referent =
   cache.documentCacheFor(ref) match {
     case None => Referent.Gap(InterpretationGap.MissingDocument(ref.documentUrl))
-    case Some(documentCache) => dereferenceInternal(ref.nodeId, perspectiveId, visiting, documentCache, cache)
+    case Some(documentCache) => dereferenceInternal(ref.nodeId, visiting, documentCache, cache)
   }
 
 def dereferenceInternal(targetNodeId: Int,
-                        perspectiveId: Int,
                         visiting: Set[ExternalNodeReference],
                         documentCache: RuntimeDocumentCache,
                         cache: RuntimeCache): Referent = {
@@ -118,25 +118,26 @@ def dereferenceInternal(targetNodeId: Int,
     val ref = ExternalNodeReference(documentCache.documentUrl, documentCache.documentVersionId, targetNodeId)
 
     documentCache.document.getNode(targetNodeId) match {
-      case Some(_) => externalRefOf(documentCache.document, targetNodeId) match {
-          case Some(constructRef) if definitionalConstructs.contains(constructRef) =>
-            typeDeclaredAt(ref, visiting, cache) match {
-              case Right(t)   => Referent.Definition(t)
-              case Left(bad)  => Referent.Gap(InterpretationGap.BadTypeDefinition(ref, bad))
-            }
+      case None => Referent.Gap(InterpretationGap.MissingNode(ref))
+      case Some(node) =>
+        node.data match {
+          case NodeData.Import(targetRef) =>
+            dereferenceExternal(targetRef, visiting, cache)
           case _ =>
-            Referent.Gap(InterpretationGap.ExpectedDefinition(ref))
+            // we must interpret the node to get its referent
+            val result = typePerspective.run(interpretRef(ref, typePerspective.id, visiting, cache))
+            result match {
+              case Right(typ) => Referent.Definition(typ)
+              case Left(gap) => Referent.Gap(InterpretationGap.BadTypeDefinition(ref, gap))
+            }
         }
-      case None =>
-        val missingNode = InterpretationGap.MissingNode(ref)
-        Referent.Gap(missingNode)
     }
   }
 
   documentCache.referents.getOrElseUpdate(targetNodeId, dereference())
 }
 
-def applyToChildren(referent: Referent,
+def applyInterpreter(referent: Referent,
                     ref: ExternalNodeReference,
                     perspectiveId: Int,
                     visiting: Set[ExternalNodeReference],
@@ -154,18 +155,6 @@ def applyToChildren(referent: Referent,
       }
     case Referent.Gap(gap) => gapMeaning(gap)
   }
-
-// A definition's declared Type — the single place the machine itself switches
-// perspective: dispatch needs the Type, and a def's Type is what the def node
-// means under the type perspective. Every other perspective change is an
-// explicit call authored inside a meaning term. Derived defs decode once and
-// are cached by their pinned ref; a def referencing itself is malformed.
-def typeDeclaredAt(ref: ExternalNodeReference,
-                   visiting: Set[ExternalNodeReference],
-                   cache: RuntimeCache): Either[BadDefinition, Type] =
-  if (visiting.contains(ref)) Left(BadDefinition(s"recursive definition: $ref"))
-  else cache.types.getOrElseUpdate(ref,
-    typePerspective.run(interpretRef(ref, typePerspective.id, visiting, cache)))
 
 // The machine-owned meta-perspective: a definition node folded under it
 // yields the Type it declares. All other perspectives are parameters from
@@ -199,7 +188,6 @@ case class RuntimeDocumentCache(
 // TODO: Cache a None to avoid repeatedly checking store for missing document?
 case class RuntimeCache(
     var store: Store,
-    types: mutable.Map[ExternalNodeReference, Either[BadDefinition, Type]] = mutable.Map.empty,
     documentCaches: mutable.Map[(String, Int), RuntimeDocumentCache] = mutable.Map.empty) {
 
   def getFromStore(ref: ExternalNodeReference): Option[RuntimeDocumentCache] =
