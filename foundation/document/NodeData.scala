@@ -6,6 +6,10 @@ package opelan.foundation.document
 //   or a reference to a node in another document
 //   or, in a derived tree, a reference back to the source node
 //   TODO: enum?
+//   TODO: separate the definitional data types from the rest
+//         noderefs, gaps, and possibly sourcerefs can exist on internal nodes or leaves
+//         the rest can only exist on leaves
+//         this enforces that every node with children must declare its type
 sealed trait NodeData
 
 object NodeData {

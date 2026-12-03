@@ -3,8 +3,6 @@ package opelan.foundation
 import opelan.foundation.document.Document
 import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData
-import opelan.foundation.document.NodeData.ExternalNodeRef
-import opelan.foundation.document.NodeData.InternalNodeRef
 import opelan.foundation.document.NodeData.GapData
 import opelan.foundation.document.ExternalNodeReference
 import opelan.foundation.document.store.Store
@@ -123,18 +121,24 @@ def dereferenceInternal(targetNodeId: Int,
         node.data match {
           case NodeData.Import(targetRef) =>
             dereferenceExternal(targetRef, visiting, cache)
-          case _ =>
-            // we must interpret the node to get its referent
-            val result = typePerspective.run(interpretRef(ref, typePerspective.id, visiting, cache))
-            result match {
-              case Right(typ) => Referent.Definition(typ)
-              case Left(gap) => Referent.Gap(InterpretationGap.BadTypeDefinition(ref, gap))
-            }
+          case NodeData.InternalNodeRef(_) | NodeData.ExternalNodeRef(_) =>
+            interpretNodeAsType(ref, visiting, cache)
+          case _ => Referent.Gap(InterpretationGap.ExpectedDefinition(ref))
         }
     }
   }
 
   documentCache.referents.getOrElseUpdate(targetNodeId, dereference())
+}
+
+def interpretNodeAsType(ref: ExternalNodeReference,
+                        visiting: Set[ExternalNodeReference],
+                        cache: RuntimeCache): Referent = {
+  val result = typePerspective.run(interpretRef(ref, typePerspective.id, visiting, cache))
+  result match {
+    case Right(typ) => Referent.Definition(typ)
+    case Left(gap) => Referent.Gap(InterpretationGap.BadTypeDefinition(ref, gap))
+  }
 }
 
 def applyInterpreter(referent: Referent,
@@ -164,11 +168,6 @@ val typePerspective: Perspective[Either[BadDefinition, Type]] = new Perspective 
   def run(meaning: Meaning): Either[BadDefinition, Type] = ??? // decode the type-vocabulary tree
   def compiled(ref: ExternalNodeReference) = ???
 }
-
-// Refs of the foundational definitional constructs, populated at bootstrap.
-// In a fuller model a Type would know whether its construct is definitional,
-// making this a property of the referent's type rather than a ref set.
-val definitionalConstructs: Set[ExternalNodeReference] = Set.empty
 
 // Gaps render uniformly at the tree level — a gap-bearing node — so this is
 // one function, not a parameter. Per-perspective gap presentation is
