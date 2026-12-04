@@ -267,9 +267,11 @@ class DefLanguage(
   // The `edit` view's editor surface: the impls' marks when it names
   // one (the meta language's rule/gap marks, markdown's construct
   // marks), else marks derived from the compiled grammar — leaf
-  // payloads, gaps, unmatched runs.
+  // payloads, gaps, unmatched runs. An expression dialect previews its
+  // `eval` live beside the text.
   override def editSurface = impls.editSurface.orElse(
-    syntax.map(g => EditSurface(grammarMarks(g))))
+    syntax.map(g => EditSurface(grammarMarks(g),
+      preview = Option.when(expressionDialect)("eval"))))
 
   override def parseInput(text: String): Option[DetachedNode[NodeData]] =
     inputs.parse(GapRetry())(text)

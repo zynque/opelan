@@ -48,7 +48,8 @@ private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
   val lang = languageForDoc(m.doc, m.store)
   val active: Option[String] = m.view match {
     case DocView.Derived(n) => lang match {
-      case Some(l) if l.views.contains(n) => Some(n)
+      case Some(l) if l.views.contains(n) ||
+          (n == "edit" && l.offersEdit)   => Some(n)
       case Some(l)                        => l.defaultView.orElse(Some(n))
       case None                           => Some(n)
     }
@@ -135,6 +136,10 @@ private def toolbar(m: TypedDocModel): View[TypedDocInput] =
     (Vector(
       viewButton("raw tree", DocView.Editor, m)) ++
       languageForDoc(m.doc, m.store).toList.flatMap(l =>
+        // `edit` is the opening surface but needn't be a listed view —
+        // surface the button when the menu lacks it (markdown).
+        Option.when(l.offersEdit && !l.views.contains("edit"))(
+          viewButton("edit", DocView.Derived("edit"), m)).toList ++
         l.views.map(v => viewButton(v, DocView.Derived(v), m))) ++
       Vector(
         el("span", style(s"color: ${theme.textMuted}; margin: 0 10px;"))(

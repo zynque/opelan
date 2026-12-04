@@ -23,7 +23,11 @@ root, open `index.html`.
 
 ## Document pane (TypedDoc)
 
-Three surfaces over one document:
+A document opens on its editing surface — the `edit` text editor with a
+live preview beside it where the language defines one (`eval` for the
+expression dialect, the definition summary for `lang:` documents,
+`preview` for markdown); the sheet opens straight onto its `sheet`
+application view. Switch surfaces with the toolbar. The three kinds:
 
 - **editor** — the structural outliner (below).
 - **text** — the document's text surface in a CodeMirror editor.

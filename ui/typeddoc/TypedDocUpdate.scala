@@ -248,18 +248,14 @@ private def load(
       pushedDoc = d,
       pushedSelect = select.filter(id => d.getNode(id).isDefined).map(SelectTarget(_)),
       pushMode = DocPush.Open,
-      // A derived view only survives the load when the new document's
-      // language also offers it; otherwise fall to that language's
-      // default perspective (a raw document falls back to the editor).
-      view = m.view match {
-        case DocView.Derived(n) =>
-          languageForDoc(d, m.store) match {
-            case Some(l) if l.views.contains(n) => m.view
-            case Some(l) => l.defaultView.map(DocView.Derived(_))
-              .getOrElse(DocView.Editor)
-            case None => DocView.Editor
-          }
-        case v => v
+      // A load opens the document's editing surface — `edit` where the
+      // language offers it, else its default perspective (a sheet's
+      // `sheet`; a raw document falls back to the structural editor).
+      view = languageForDoc(d, m.store) match {
+        case Some(l) if l.offersEdit => DocView.Derived("edit")
+        case Some(l) => l.defaultView.map(DocView.Derived(_))
+          .getOrElse(DocView.Editor)
+        case None => DocView.Editor
       },
       text = docText(d, langFor(m)),
       textEpoch = m.textEpoch + 1,

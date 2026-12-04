@@ -13,7 +13,12 @@ an editing surface — the `docText` text in a decorated CodeMirror
 (`defDocLineMarks` for lang: docs, `markdownLineMarks` for markdown)
 and every keystroke commits through `TextEdited` exactly like the
 plain text surface. A surface may also name a preview view, rendered
-beside the editor live (markdown's `preview`). Derived views also
+beside the editor live (markdown's `preview`; `eval` for expression
+dialects and lang: docs, whose `eval` is the definition summary). A
+load always opens on this surface — `edit` where the language offers it
+(`Language.offersEdit`), else the language's `defaultView` (a sheet's
+`sheet`), so end-user applications come up without the editing split.
+Derived views also
 stay live in a sidebar while editing. Shown alone, a derived view is the *app* surface — the
 spreadsheet without the machinery — with two exits: **Raw** (this
 document's representation) and **Definition** (F12: follow the type ref

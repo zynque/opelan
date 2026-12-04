@@ -88,5 +88,6 @@ val docImpls = Impls(
   // "text": the committed string becomes the node's StringData — how a
   // def doc's projected inputs (rule lines and friends) write back.
   inputParsers = Map("text" -> (t => sl(t))),
-  // The `edit` view's editor surface: construct/rule/gap marks.
-  editSurface = Some(EditSurface(defDocLineMarks)))
+  // The `edit` view's editor surface: construct/rule/gap marks, with
+  // the `eval` summary previewed live beside the text.
+  editSurface = Some(EditSurface(defDocLineMarks, preview = Some("eval"))))

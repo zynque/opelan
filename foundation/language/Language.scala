@@ -71,6 +71,12 @@ trait Language {
   // rendered beside it. None — `edit` renders its view tree.
   def editSurface: Option[EditSurface] = None
 
+  // Whether `edit` resolves to a real surface for this language — a
+  // listed view, or a free-text surface the pane mounts. A language
+  // without it opens on its `defaultView` instead (a sheet's `sheet`).
+  def offersEdit: Boolean =
+    views.contains("edit") || editSurface.isDefined
+
   // `parse` reporting the span of text each node it builds covers —
   // the text surface's provenance (TextProvenance). A host carries
   // per-character owners across keystrokes and hands the matches to

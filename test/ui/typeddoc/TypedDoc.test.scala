@@ -1,5 +1,6 @@
 package opelan.ui.typeddoc
 
+import opelan.examples.{exprSampleDoc, languageForDoc}
 import opelan.examples.expr.exprTypeRef
 import opelan.examples.sheet.{SheetLanguage, sheetDef}
 import opelan.foundation.document._
@@ -52,6 +53,21 @@ class TypedDocSuite extends munit.FunSuite {
     val u = typedDocUpdate(
       m, TypedDocInput.Load(beginDocument(NodeData.StringData("raw"))))
     assertEquals(u.state.view, DocView.Editor)
+  }
+
+  test("Load opens each document on its editing surface") {
+    // An expression dialect opens on `edit`, its text surface carrying
+    // a live `eval` preview beside the editor.
+    val expr = typedDocUpdate(init, TypedDocInput.Load(exprSampleDoc))
+    assertEquals(expr.state.view, DocView.Derived("edit"))
+    assertEquals(
+      languageForDoc(expr.state.doc, expr.state.store)
+        .flatMap(_.editSurface).map(_.preview),
+      Some(Some("eval")))
+    // No editing surface: the sheet lands on its default `sheet` view.
+    val sheet = typedDocUpdate(
+      init.copy(store = seeded), TypedDocInput.Load(SheetLanguage.sampleDoc))
+    assertEquals(sheet.state.view, DocView.Derived("sheet"))
   }
 
   test("Load keeps a derived view the new language also offers") {
