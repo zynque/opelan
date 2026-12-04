@@ -20,22 +20,24 @@ def typedDocSidebar(m: TypedDocModel): View[TypedDocInput] = {
   // for raw/untyped documents, which have no language and thus no views.
   val solo = m.view.isInstanceOf[DocView.Derived]
   els("div",
-    style("width: 220px; flex-shrink: 0; border-left: 1px solid #ddd; " +
-      "overflow: auto; background: #fafafa;" +
+    style(s"width: 220px; flex-shrink: 0; border-left: 1px solid ${theme.border}; " +
+      s"overflow: auto; background: ${theme.panel}; color: ${theme.text};" +
       hidden(sections.isEmpty || solo)))(
     sections)
 }
 
 private def section(
     lang: Language, viewName: String, m: TypedDocModel): View[TypedDocInput] =
-  els("div", style("padding: 10px 12px; border-bottom: 1px solid #eee;"))(
+  els("div",
+    style(s"padding: 10px 12px; border-bottom: 1px solid ${theme.border};"))(
     Vector(
       el("div",
-        style("font-family: Arial, sans-serif; font-size: 11px; color: #999; " +
+        style(s"font-family: ${theme.fontUi}; font-size: 11px; " +
+          s"color: ${theme.textMuted}; " +
           "text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;"))(
         text(viewName)),
       el("div",
-        style("font-family: Consolas, monospace; font-size: 16px; " +
+        style(s"font-family: ${theme.fontMono}; font-size: 16px; " +
           "white-space: pre-wrap;"))(
         body(lang.renderWith(viewName, m.doc, m.gapRetry, m.docUrl)))))
 
@@ -47,5 +49,6 @@ private[typeddoc] def body(
         id => TypedDocInput.SelectSource(id),
         (id, t) => TypedDocInput.CommitInputText(id, t),
         (id, c) => TypedDocInput.CommitAction(id, c))
-    case Left(err)   => el("span", style("color: #b00;"))(text(s"error: $err"))
+    case Left(err)   =>
+      el("span", style(s"color: ${theme.danger};"))(text(s"error: $err"))
   }

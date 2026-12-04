@@ -28,8 +28,8 @@ private def ambientName(r: ExternalNodeReference): Option[String] =
 private def refLabel(name: String, node: Node[NodeData],
     doc: Document[NodeData], id: Int): View[EditorInput] =
   el("span")(
-    el("span", style("color: #7b2cbf; font-weight: bold;"))(text(name)),
-    el("span", style("color: #bbb; margin-left: 6px; font-size: 11px;"))(
+    el("span", style("color: #c586c0; font-weight: bold;"))(text(name)),
+    el("span", style(s"color: ${theme.textMuted}; margin-left: 6px; font-size: 11px;"))(
       // The path hint: the resolved external ref when the use is
       // external (inline or via an `&` import entry), else the stored
       // internal ref.
@@ -39,8 +39,8 @@ private def refLabel(name: String, node: Node[NodeData],
 
 private def dataLabel(node: Node[NodeData]): View[EditorInput] = {
   val css = node.data match {
-    case _: NodeData.InternalNodeRef | _: NodeData.ExternalNodeRef => "color: #7b2cbf;"
-    case _: NodeData.GapData => "color: #b58900; background: #fdf6e3;"
+    case _: NodeData.InternalNodeRef | _: NodeData.ExternalNodeRef => "color: #c586c0;"
+    case _: NodeData.GapData => "color: #e5c07b; background: rgba(229,192,123,0.14);"
     case _ => ""
   }
   el("span", style(css))(text(DocumentEditor.displayData(node.data)))

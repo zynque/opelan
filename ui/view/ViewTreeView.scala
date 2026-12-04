@@ -4,7 +4,10 @@ import opelan.foundation.document._
 import opelan.foundation.view.ViewTree
 import opelan.ui.fp._
 import opelan.ui.fp.Dsl._
+import opelan.ui.widgets.Theme
 import org.scalajs.dom
+
+private val theme = Theme.dark
 
 // The single interpreter from view trees — the detached document trees
 // Language.render produces — to fp Views. Every derived view of every
@@ -106,15 +109,15 @@ private def element[I](tag: String, children: Iterable[View[I]]): View[I] =
         "vertical-align: middle; text-align: center;"))(children)
     case "hcell" =>
       els("th",
-        style(cellCss + " text-align: left; background: #f5f5f5;"))(children)
+        style(cellCss + s" text-align: left; background: ${theme.chrome};"))(children)
   }
 
-private val cellCss = "border: 1px solid #ddd; padding: 2px 8px;"
+private def cellCss = s"border: 1px solid ${theme.border}; padding: 2px 8px;"
 
-private val actionCss =
+private def actionCss =
   "border-radius: 50%; width: 18px; height: 18px; padding: 0; " +
-  "line-height: 1; font-size: 12px; border: 1px solid #bbb; " +
-  "background: #fff; color: #555; cursor: pointer;"
+  "line-height: 1; font-size: 12px; border: 1px solid #555; " +
+  s"background: ${theme.chrome}; color: ${theme.text}; cursor: pointer;"
 
 // The styles a `styled:` role paints with — the one place a presentation
 // role becomes pixels (a solarized accent each, as the gap chips use).

@@ -5,10 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Opelan Language Workbench</title>
     <style>
+        @font-face {
+            font-family: 'OpenMono';
+            src: url('fonts/OpenMono-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'OpenMono';
+            src: url('fonts/OpenMono-Italic.woff2') format('woff2');
+            font-weight: 400;
+            font-style: italic;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'OpenMono';
+            src: url('fonts/OpenMono-SemiBold.woff2') format('woff2');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'OpenMono';
+            src: url('fonts/OpenMono-Bold.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
         body {
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
+            font-family: 'OpenMono', 'Segoe UI', system-ui, sans-serif;
+            background: #1e1e1e;
+            color: #cccccc;
+            color-scheme: dark;
             overflow: hidden;
         }
         #app {

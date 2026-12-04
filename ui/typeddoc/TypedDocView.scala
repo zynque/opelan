@@ -9,6 +9,9 @@ import opelan.examples.languageForDoc
 import opelan.ui.fp._
 import opelan.ui.fp.Dsl._
 import opelan.ui.text.CodeMirror
+import opelan.ui.widgets._
+
+private val theme = Theme.dark
 
 // Pure view: a toolbar choosing the editing surface, a split body — the
 // structural editor on the left, the language's live derived views in
@@ -28,7 +31,8 @@ def typedDocView(m: TypedDocModel): View[TypedDocInput] =
     statusBar(m))
 
 private def editorPane(m: TypedDocModel): View[TypedDocInput] =
-  el("div", style("flex: 1; overflow: auto;" + hidden(m.view != DocView.Editor)))(
+  el("div", style(s"flex: 1; overflow: auto; background: ${theme.surface}; " +
+    s"color: ${theme.text};" + hidden(m.view != DocView.Editor)))(
     mount)
 
 // A derived view fills the pane — the app surface alone, no editor.
@@ -65,8 +69,9 @@ private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
   els("div",
     attrs = Map(
       "tabindex" -> "0",
-      "style" -> ("flex: 1; display: flex; flex-direction: column; " +
-        "min-height: 0; outline: none;" + hidden(active.isEmpty))),
+      "style" -> (s"flex: 1; display: flex; flex-direction: column; " +
+        s"min-height: 0; outline: none; background: ${theme.surface}; " +
+        s"color: ${theme.text};" + hidden(active.isEmpty))),
     events = Map("keydown" -> keydown, "click" -> click))(
     active.toList.flatMap(name => Vector(derivedBar(name),
       if (name == "edit") editPane(m) else derivedBody(name, m))))
@@ -99,8 +104,8 @@ private def editPane(m: TypedDocModel): View[TypedDocInput] = {
             })) ++
         surface.preview.toList.map(name =>
           el("div",
-            style("flex: 1; overflow: auto; padding: 12px; " +
-              "border-left: 1px solid #ddd;"))(
+            style(s"flex: 1; overflow: auto; padding: 12px; " +
+              s"border-left: 1px solid ${theme.border};"))(
             body(lang
               .map(_.renderWith(name, m.doc, m.gapRetry, m.docUrl))
               .getOrElse(Left("no language for this document"))))))
@@ -109,38 +114,32 @@ private def editPane(m: TypedDocModel): View[TypedDocInput] = {
 }
 
 private def derivedBar(name: String): View[TypedDocInput] =
-  els("div",
-    style("padding: 6px 10px; border-bottom: 1px solid #eee; background: #fafafa; " +
-      "font-family: Arial, sans-serif; font-size: 12px;"))(
-    Vector(
-      el("span", style("color: #666; margin-right: 12px;"))(text(s"view: $name")),
-      barButton("Definition (F12)", TypedDocInput.GoToDefinition),
-      barButton("Raw tree", TypedDocInput.SwitchView(DocView.Editor))))
-
-private def barButton(label: String, in: TypedDocInput): View[TypedDocInput] =
-  el("button",
-    style("margin-right: 6px; padding: 3px 8px;"),
-    events = on("click", in))(text(label))
+  toolBar(theme)(
+    el("span", style(s"color: ${theme.textMuted}; margin-right: 12px;"))(
+      text(s"view: $name")),
+    button("Definition (F12)", TypedDocInput.GoToDefinition, theme = theme),
+    button("Raw tree", TypedDocInput.SwitchView(DocView.Editor), theme = theme))
 
 private def derivedBody(name: String, m: TypedDocModel): View[TypedDocInput] = {
   val rendered = languageForDoc(m.doc, m.store)
     .map(_.renderWith(name, m.doc, m.gapRetry, m.docUrl))
     .getOrElse(Left("no language for this document"))
-  el("div", style("flex: 1; overflow: auto; padding: 12px;"))(
+  el("div",
+    style(s"flex: 1; overflow: auto; padding: 12px; " +
+      s"background: ${theme.surface}; color: ${theme.text};"))(
     body(rendered))
 }
 
 private def toolbar(m: TypedDocModel): View[TypedDocInput] =
-  els("div",
-    style("padding: 6px 10px; border-bottom: 1px solid #ddd; background: #f9f9f9; " +
-      "font-family: Arial, sans-serif; font-size: 12px;"))(
-    Vector(
+  toolBar(theme)(
+    (Vector(
       viewButton("raw tree", DocView.Editor, m)) ++
       languageForDoc(m.doc, m.store).toList.flatMap(l =>
         l.views.map(v => viewButton(v, DocView.Derived(v), m))) ++
       Vector(
-        el("span", style("color: #666; margin: 0 10px;"))(text(s"type: ${typeLabel(m)}"))) ++
-      pendingControls(m))
+        el("span", style(s"color: ${theme.textMuted}; margin: 0 10px;"))(
+          text(s"type: ${typeLabel(m)}"))) ++
+      pendingControls(m))*)
 
 // Pending pin updates + the auto-update opt-in: the accept button
 // appears only when a ref pins behind a head; the toggle writes the
@@ -149,16 +148,13 @@ private def toolbar(m: TypedDocModel): View[TypedDocInput] =
 private def pendingControls(m: TypedDocModel): Vector[View[TypedDocInput]] = {
   val n = pendingUpdates(m.doc, m.store).length
   val broken = brokenRefs(m.doc, m.store)
-  Vector(
-    el("button",
-      style("padding: 3px 8px; margin-left: 6px;" +
-        (if (n == 0) " display: none;" else " font-weight: bold;")),
-      events = on("click", TypedDocInput.AcceptUpdates))(
-      text(s"Update ($n)")),
-    el("button",
-      style("padding: 3px 8px; margin-left: 6px;"),
-      events = on("click", TypedDocInput.ToggleAutoUpdate))(
-      text(s"auto-update: ${if (autoUpdateEnabled(m.doc)) "on" else "off"}"))) ++
+  (if (n == 0) Vector.empty
+   else Vector(button(s"Update ($n)", TypedDocInput.AcceptUpdates,
+     ButtonStyle.Primary, theme = theme))) ++
+  Vector(button(
+    s"auto-update: ${if (autoUpdateEnabled(m.doc)) "on" else "off"}",
+    TypedDocInput.ToggleAutoUpdate,
+    active = autoUpdateEnabled(m.doc), theme = theme)) ++
     brokenChip(broken)
 }
 
@@ -168,7 +164,7 @@ private def brokenChip(
   if (broken.isEmpty) Vector.empty
   else Vector(els[TypedDocInput]("span",
     attrs = Map(
-      "style" -> "color: #a33; margin-left: 6px;",
+      "style" -> s"color: ${theme.danger}; margin-left: 6px;",
       "title" -> broken.map { case (_, r, v) =>
         s"${r.documentUrl}@${r.documentVersionId}#${r.nodeId} " +
           s"pins a node gone at v$v"
@@ -176,14 +172,10 @@ private def brokenChip(
     Vector(text(s"broken: ${broken.length}"))))
 
 
-private def viewButton(label: String, v: DocView, m: TypedDocModel): View[TypedDocInput] = {
-  val active = m.view == v
-  el("button",
-    style("margin-right: 6px; padding: 3px 8px;" +
-      (if (active) " font-weight: bold; background: #dde9f5;" else "")),
-    events = on("click", TypedDocInput.SwitchView(v)))(
-    text(label))
-}
+private def viewButton(
+    label: String, v: DocView, m: TypedDocModel): View[TypedDocInput] =
+  button(label, TypedDocInput.SwitchView(v),
+    active = m.view == v, theme = theme)
 
 private def typeLabel(m: TypedDocModel): String =
   languageForDoc(m.doc, m.store).map(_.name).getOrElse {
@@ -193,10 +185,7 @@ private def typeLabel(m: TypedDocModel): String =
   }
 
 private def statusBar(m: TypedDocModel): View[TypedDocInput] =
-  el("div",
-    style("padding: 4px 10px; border-top: 1px solid #ddd; background: #f9f9f9; " +
-      "font-family: Arial, sans-serif; font-size: 12px; color: #555;"))(
-    text(s"${m.status} — root #${m.doc.rootId}"))
+  footerBar(theme)(text(s"${m.status} — root #${m.doc.rootId}"))
 
 private[typeddoc] def hidden(condition: Boolean): String =
   if (condition) " display: none;" else ""

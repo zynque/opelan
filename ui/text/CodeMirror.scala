@@ -71,6 +71,7 @@ object CodeMirror {
         keymap,
         listener,
         decorationField(marks),
+        baseTheme,
         marksTheme),
       "parent" -> parent))
     new Handle(view)
@@ -112,30 +113,47 @@ object CodeMirror {
     viewMod.Decoration.set(ranges, true)
   }
 
+  // The editor surface itself — VS Code dark.
+  private val baseTheme: js.Dynamic =
+    viewMod.EditorView.theme(js.Dynamic.literal(
+      "&" -> js.Dynamic.literal(
+        "backgroundColor" -> "#1e1e1e", "color" -> "#d4d4d4"),
+      ".cm-content" -> js.Dynamic.literal("caretColor" -> "#aeafad"),
+      ".cm-gutters" -> js.Dynamic.literal(
+        "backgroundColor" -> "#1e1e1e", "color" -> "#858585",
+        "border" -> "none"),
+      ".cm-activeLine" -> js.Dynamic.literal(
+        "backgroundColor" -> "#2a2d2e"),
+      ".cm-activeLineGutter" -> js.Dynamic.literal(
+        "backgroundColor" -> "#2a2d2e"),
+      ".cm-selectionBackground, &.cm-focused .cm-selectionBackground" ->
+        js.Dynamic.literal("backgroundColor" -> "#264f78")),
+      js.Dynamic.literal("dark" -> true))
+
   // The mark names the def surface paints (langdef/doc/DefDocMarks).
   private val marksTheme: js.Dynamic =
     viewMod.EditorView.theme(js.Dynamic.literal(
       ".cm-meta" -> js.Dynamic.literal(
-        "color" -> "#7b1fa2", "font-weight" -> "600"),
-      ".cm-string" -> js.Dynamic.literal("color" -> "#2e7d32"),
-      ".cm-number" -> js.Dynamic.literal("color" -> "#1565c0"),
+        "color" -> "#c586c0", "font-weight" -> "600"),
+      ".cm-string" -> js.Dynamic.literal("color" -> "#ce9178"),
+      ".cm-number" -> js.Dynamic.literal("color" -> "#b5cea8"),
       ".cm-ref" -> js.Dynamic.literal(
-        "color" -> "#9a6700", "font-style" -> "italic"),
+        "color" -> "#dcdcaa", "font-style" -> "italic"),
       ".cm-keyword" -> js.Dynamic.literal(
-        "color" -> "#283593", "font-weight" -> "bold"),
+        "color" -> "#569cd6", "font-weight" -> "bold"),
       ".cm-placeholder" -> js.Dynamic.literal(
-        "color" -> "#6d28d9", "font-style" -> "italic"),
+        "color" -> "#d7ba7d", "font-style" -> "italic"),
       ".cm-gap" -> js.Dynamic.literal(
-        "background-color" -> "#ffe9e9",
-        "border-bottom" -> "2px dotted #c62828"),
+        "background-color" -> "#5a1d1d",
+        "border-bottom" -> "2px dotted #f14c4c"),
       ".cm-unmatched" -> js.Dynamic.literal(
-        "color" -> "#9a6700", "background-color" -> "#fff8ec"),
+        "color" -> "#e5c07b", "background-color" -> "#3a2f1d"),
       // The markdown surface's kinds (examples/markdown/MarkdownMarks).
       ".cm-h1" -> js.Dynamic.literal(
         "font-weight" -> "700", "font-size" -> "1.25em"),
       ".cm-h2" -> js.Dynamic.literal("font-weight" -> "700"),
-      ".cm-list" -> js.Dynamic.literal("color" -> "#444"),
-      ".cm-marker" -> js.Dynamic.literal("color" -> "#93a1a1"),
+      ".cm-list" -> js.Dynamic.literal("color" -> "#9d9d9d"),
+      ".cm-marker" -> js.Dynamic.literal("color" -> "#808080"),
       ".cm-bold" -> js.Dynamic.literal("font-weight" -> "700"),
       ".cm-italic" -> js.Dynamic.literal("font-style" -> "italic")))
 }

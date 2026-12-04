@@ -5,17 +5,21 @@ root, open `index.html`.
 
 ## Workbench shell
 
-- **Documents sidebar** — lists stored document heads as `label vN`. Click
-  one to open its head version. **New Document** prompts for a name and
-  creates `untitled@v0` (etc.) under a slugified URL.
-- **Toolbar** — **Save** appends a
+- **Documents menu** — the hamburger button in the title bar drops down a
+  menu: **New Document** prompts for a name and creates `untitled@v0`
+  (etc.) under a slugified URL; the **Documents** section lists stored
+  heads as `label vN` — click one to open its head version. The open
+  document is checked; clicking outside the menu dismisses it.
+- **Title bar** — beside the menu it names the open document as
+  `label — url@vN`, then **Save** appends a
   new version of the open document to the store (IndexedDB) — every save
   is a new `vN`, old versions are never overwritten.
 - **Sync** — toggles live sync of the open document between tabs of this
   browser (BroadcastChannel; no server). Edits in either tab appear in the
   other; concurrent edits merge. Synced documents stay drafts — saving to
   the store is still explicit.
-- The status bar shows the last action and the current `url@v` label.
+- The blue status strip shows the last action; the `url@v` label lives in
+  the title bar.
 
 ## Document pane (TypedDoc)
 
@@ -41,7 +45,7 @@ an opt-in flag into the document so those accepts happen without the
 click (saving a dependency cascades version-pin bumps through every flagged
 dependent). A **broken: N** marker counts refs that pin a node that no
 longer exists at the head — they can't be bumped; the tooltip lists
-them. The sidebar's seeded documents include the samples: **Expression
+them. The seeded documents in the menu include the samples: **Expression
 sample** is a typed expression-dialect document, **Markdown notes** is
 a typed markdown document — its `edit` view is a free-text editor with
 marked-up `#`/`##` headings, `* ` items, and `*italic*`/`**bold**`,

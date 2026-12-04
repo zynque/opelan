@@ -3,77 +3,73 @@ package opelan.ui.workbench
 import opelan.foundation.document.store.Store
 import opelan.ui.fp._
 import opelan.ui.fp.Dsl._
+import opelan.ui.widgets._
 import WorkbenchInput._
 
-// The workbench's chrome as a pure view: a documents sidebar listing the
-// store's heads, a toolbar with save and sync, a named pane mount for
-// the document, the status bar, and a mount for the invisible seam
-// children (storage, prompt, random, sync) at the end.
+private val theme = Theme.dark
+
+// The workbench's chrome as a pure view: a title bar carrying the
+// documents menu and the document actions, the named pane mount for the
+// document filling the middle, the accent status strip, and a mount for
+// the invisible seam children (storage, prompt, random, sync) at the end.
 def workbenchView(m: WorkbenchModel): View[WorkbenchInput] =
-  el("div",
-    style("display: flex; height: 100vh; font-family: Arial, sans-serif;"))(
-    sidebar(m),
-    el("div", style("flex: 1; display: flex; flex-direction: column;"))(
-      toolbar(m),
+  els("div",
+    style(s"display: flex; flex-direction: column; height: 100vh; " +
+      s"background: ${theme.surface}; color: ${theme.text}; " +
+      s"font-family: ${theme.fontUi}; font-size: 13px;"))(
+    Vector(
+      stylesheet(theme),
+      titleBar(m),
       content(m),
-      statusBar(m),
+      statusBar(theme)(text(m.status)),
       mount))
 
-private def sidebar(m: WorkbenchModel): View[WorkbenchInput] =
-  el("div",
-    style("width: 250px; border-right: 1px solid #ccc; padding: 10px; " +
-      "background: #f5f5f5; overflow: auto;"))(
-    el("h3")(text("Documents")),
-    docList(m),
-    el("button",
-      style("width: 100%; padding: 5px; margin: 5px 0;"),
-      events = on("click", NewDocument))(
-      text("New Document")))
+private def titleBar(m: WorkbenchModel): View[WorkbenchInput] =
+  headerBar(theme)(
+    documentsMenu(m),
+    el("span",
+      style(s"font-weight: 600; letter-spacing: 0.4px; " +
+        s"color: ${theme.textMuted}; margin: 0 6px 0 2px;"))(
+      text("opelan")),
+    docCrumb(m),
+    button("Save", SaveRequested, ButtonStyle.Primary, theme = theme),
+    button("Sync", ToggleSync, active = m.syncOn, theme = theme,
+      title = "Share edits live across browser tabs"),
+    button("Reset", ResetStorage, ButtonStyle.Danger, theme = theme,
+      title = "Clear all stored data and reload (re-seeds the demo)"))
 
-private def docList(m: WorkbenchModel): View[WorkbenchInput] =
+private def documentsMenu(m: WorkbenchModel): View[WorkbenchInput] =
+  menu(m.menuOpen, ToggleMenu, CloseMenu, theme)(
+    MenuSection(None, Vector(
+      MenuItem("New Document", NewDocument))),
+    MenuSection(Some("Documents"), docItems(m)))
+
+private def docItems(m: WorkbenchModel): Vector[MenuItem[WorkbenchInput]] =
   if (m.workspace.entries.isEmpty)
-    el("div", style("padding: 5px; color: #666;"))(text("No documents"))
+    Vector(MenuItem("No documents", CloseMenu, disabled = true))
   else
-    els("div")(m.workspace.entries.map { case (url, v, label) =>
-      el("div",
-        Map(
-          "style" -> ("padding: 5px; cursor: pointer; border-bottom: 1px solid #eee;" +
-            (if (m.workspace.openUrl.contains(url)) " font-weight: bold;" else "")),
-          "title" -> url),
-        events = on("click", SelectDocument(url)))(
-        text(s"$label  v$v"))
-    })
-
-private def toolbar(m: WorkbenchModel): View[WorkbenchInput] =
-  el("div",
-    style("padding: 10px; border-bottom: 1px solid #ccc; background: #f9f9f9;"))(
-    el("button",
-      style("margin-right: 5px; padding: 5px 10px;"),
-      events = on("click", SaveRequested))(text("Save")),
-    el("button",
-      style("padding: 5px 10px;" +
-        (if (m.syncOn) " font-weight: bold; background: #dde9f5;" else "")),
-      events = on("click", ToggleSync))(text("Sync")),
-    el("button",
-      style("float: right; padding: 5px 10px; color: #b00;") ++
-        Map("title" ->
-          "Clear all stored data and reload (re-seeds the demo)"),
-      events = on("click", ResetStorage))(text("Reset")),
-    el("span", style("margin-left: 20px;"))(text(currentDocLabel(m))))
+    m.workspace.entries.map { case (url, v, label) =>
+      MenuItem(label, SelectDocument(url),
+        detail = s"v$v", hint = url,
+        active = m.workspace.openUrl.contains(url))
+    }.toVector
 
 private def content(m: WorkbenchModel): View[WorkbenchInput] =
-  el("div", style("flex: 1; padding: 10px; overflow: auto;"))(
+  el("div", style("flex: 1; min-height: 0;"))(
     el("div", style("height: 100%;"))(mountIn("doc")))
 
-private def statusBar(m: WorkbenchModel): View[WorkbenchInput] =
-  el("div",
-    style("padding: 5px; border-top: 1px solid #ccc; background: #f9f9f9; " +
-      "font-size: 12px;"))(
-    text(m.status))
-
-private def currentDocLabel(m: WorkbenchModel): String =
-  (m.workspace.openUrl, m.workspace.openVersion, m.workspace.doc) match {
-    case (Some(url), Some(v), Some(d)) =>
-      s"${Store.labelOf(d).getOrElse(url)} — $url@v$v"
-    case _ => "unsaved"
-  }
+// The open document as a breadcrumb: its label bright, the url@version
+// locator muted beside it.
+private def docCrumb(m: WorkbenchModel): View[WorkbenchInput] = {
+  val (label, detail) =
+    (m.workspace.openUrl, m.workspace.openVersion, m.workspace.doc) match {
+      case (Some(url), Some(v), Some(d)) =>
+        (Store.labelOf(d).getOrElse(url), s" — $url@v$v")
+      case _ => ("unsaved", "")
+    }
+  el("span",
+    style("flex: 1; overflow: hidden; white-space: nowrap; " +
+      "text-overflow: ellipsis;"))(
+    el("span", style(s"color: ${theme.text};"))(text(label)),
+    el("span", style(s"color: ${theme.textMuted};"))(text(detail)))
+}

@@ -29,6 +29,7 @@ enum PromptFor {
 case class WorkbenchModel(
     workspace: Workspace = Workspace.empty,
     status: String = "Ready",
+    menuOpen: Boolean = false,
     syncOn: Boolean = false,
     synced: Map[String, String] = Map.empty,
     syncedTexts: Map[String, String] = Map.empty,
@@ -44,8 +45,9 @@ case class WorkbenchModel(
     syncCmd: Option[(Int, SyncCmd)] = None,
     nextSerial: Int = 0)
 
-// Everything that can happen to the workbench: toolbar/sidebar events
-// plus the seam and pane children's outputs routed back up as inputs.
+// Everything that can happen to the workbench: title-bar and menu
+// events plus the seam and pane children's outputs routed back up as
+// inputs.
 enum WorkbenchInput {
   // Sent once by Runtime.mount — kicks off storage hydration.
   case Boot
@@ -53,6 +55,10 @@ enum WorkbenchInput {
   case SelectDocument(url: String)
   case SaveRequested
   case ToggleSync
+  // The documents dropdown — its item clicks are NewDocument /
+  // SelectDocument above, which close it as part of acting.
+  case ToggleMenu
+  case CloseMenu
   // Wipe persisted state (documents + sync bytes) and reload — the
   // escape hatch when stale persisted docs shadow the current seeds.
   case ResetStorage

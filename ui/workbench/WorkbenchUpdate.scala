@@ -36,14 +36,19 @@ object WorkbenchUpdate {
       case NewDocument =>
         val (m2, id) = nextReq(m)
         up(m2.copy(
+          menuOpen = false,
           prompt = Some(PromptReq.Ask(id, "Document name:", "untitled")),
           promptFor = Some(PromptFor.NewDoc)))
 
       case SelectDocument(url) =>
         m.workspace.store.head(url) match {
-          case Some((v, d)) => open(m, url, v, d)
-          case None => up(m.copy(status = s"No versions of $url"))
+          case Some((v, d)) => open(m.copy(menuOpen = false), url, v, d)
+          case None =>
+            up(m.copy(menuOpen = false, status = s"No versions of $url"))
         }
+
+      case ToggleMenu => up(m.copy(menuOpen = !m.menuOpen))
+      case CloseMenu  => up(m.copy(menuOpen = false))
 
       case SaveRequested =>
         if (m.pendingSave) up(m)

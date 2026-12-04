@@ -14,15 +14,16 @@ import opelan.ui.fp.Dsl._
 def historyView(m: EditorModel): View[EditorInput] = {
   val rows = versionRows(m)
   els("div",
-    style("width: 180px; flex-shrink: 0; border-left: 1px solid #ddd; " +
-      "overflow: auto; background: #fafafa; padding: 8px; " +
-      "font-family: Consolas, monospace; font-size: 12px; cursor: default;"))(
+    style(s"width: 180px; flex-shrink: 0; border-left: 1px solid ${theme.border}; " +
+      s"overflow: auto; background: ${theme.panel}; padding: 8px; " +
+      s"color: ${theme.text}; " +
+      s"font-family: ${theme.fontMono}; font-size: 12px; cursor: default;"))(
     header +: rows)
 }
 
 private def header: View[EditorInput] =
   el("div",
-    style("font-family: Arial, sans-serif; font-size: 11px; color: #999; " +
+    style(s"font-family: ${theme.fontUi}; font-size: 11px; color: ${theme.textMuted}; " +
       "text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;"))(
     text("history"))
 
@@ -53,7 +54,7 @@ private def versionRow(
     style(
       s"padding: 1px 4px 1px ${lane * 14 + 4}px; white-space: nowrap; " +
         s"overflow: hidden; text-overflow: ellipsis; user-select: none;" +
-        (if (current) " background: #cce5ff;" else "")),
+        (if (current) s" background: ${theme.active};" else "")),
     events = on("click", EditorInput.GoToVersion(id)))(
     text(s"#$id $label${mergedFrom.fold("")(mf => s" ⇐ #$mf")}"))
 }

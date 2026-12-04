@@ -9,9 +9,11 @@ components in [`ui/fx`](../fx/DESIGN.md) (`StorageHub`, `Prompt`,
 as inputs. Document-store decisions live in the pure `Workspace` value;
 markup lives in `WorkbenchView`; `WorkbenchShell` is the browser edge.
 
-The view is a sidebar listing stored document heads (with New), a
-toolbar (Save, Sync, and Reset) over the document pane hosting
-[`TypedDoc`](../typeddoc/DESIGN.md), and a status bar. On first load,
+The view — styled after modern editors via [`ui/widgets`](../widgets/DESIGN.md) —
+is a title bar whose hamburger menu drops down the stored document heads
+(plus New), with Save, Sync, and Reset as title-bar commands; the
+document pane hosting [`TypedDoc`](../typeddoc/DESIGN.md) fills the
+middle, and an accent status strip runs along the bottom. On first load,
 `DemoDocs`
 seeds each registered language's `langDoc` at the URL its type ref
 names, plus the expression and household-budget samples — never

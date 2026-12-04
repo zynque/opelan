@@ -17,7 +17,7 @@ import opelan.ui.workbench.WorkbenchInput._
 //   WorkbenchUpdate.scala   transitions (dispatch)
 //   WorkbenchEvents.scala   child-output handlers
 //   WorkbenchDocs.scala     open/create/save/join helpers
-//   WorkbenchView.scala     sidebar, toolbar, pane slots, status bar
+//   WorkbenchView.scala     title bar + documents menu, pane slot, status strip
 //   WorkbenchShell.scala    the browser edge — mount only
 //   Workspace.scala         the document-store decisions, pure
 // `docPane` is the typed-document child — injectable so tests can mount

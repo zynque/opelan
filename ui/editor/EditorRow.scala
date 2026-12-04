@@ -17,7 +17,8 @@ def row(m: EditorModel, id: Int, depth: Int): View[EditorInput] = {
     Map(
       "id" -> s"doc-row-$id",
       "style" -> (s"padding: 2px 4px 2px ${depth * 24}px; white-space: nowrap; " +
-        "user-select: none;" + (if (selected) " background: #cce5ff;" else ""))) ++
+        "user-select: none;" +
+        (if (selected) s" background: ${theme.selection};" else ""))) ++
       (if (selected) Map("data-scroll" -> "true") else Map.empty),
     events(
       on("click", Select(id)),
@@ -29,7 +30,7 @@ private val PendingNode =
   Node[NodeData](0, NodeData.StringData(""), List.empty, None)
 
 private def idLabel(id: Int): View[EditorInput] =
-  el("span", style("color: #bbb; margin-right: 8px; font-size: 11px;"))(
+  el("span", style(s"color: ${theme.textMuted}; margin-right: 8px; font-size: 11px;"))(
     text(if (id == EditorModel.PendingId) "new" else s"#$id"))
 
 private def content(m: EditorModel, id: Int, node: Node[NodeData]): View[EditorInput] =
@@ -58,7 +59,9 @@ private def editBox(
     Map(
       "id" -> "doc-edit-input",
       "value" -> value,
-      "style" -> "font-family: Consolas, monospace; font-size: 14px; width: 40ch;",
+      "style" -> (s"font-family: ${theme.fontMono}; font-size: 14px; width: 40ch; " +
+        s"background: ${theme.chrome}; color: ${theme.text}; " +
+        s"border: 1px solid ${theme.statusAccent};"),
       "data-focus" -> "true"),
     events(
       onEventOpt("keydown")(keyDown),
