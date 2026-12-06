@@ -10,17 +10,16 @@ enum Shape {
   case ListOf(element: ExternalNodeReference)
 }
 
-// TODO: use ExternalNodeReference instead of Int for perspective IDs
-case class Type(shape: Shape, interpreters: Map[Int, NodeInterpreter])
-
 type Meaning = DetachedNode[NodeData]
+
+case class Type(shape: Shape, definition: ExternalNodeReference, meanings: Map[ExternalNodeReference, Meaning])
 
 trait NodeInterpreter {
   def interpret(ref: ExternalNodeReference, children: List[Meaning]): Meaning
 }
 
 trait Perspective[T] {
-  def id: Int
+  def id: ExternalNodeReference
   def run(meaning: Meaning): T
   def compiled(ref: ExternalNodeReference): Vector[T] => T
 }

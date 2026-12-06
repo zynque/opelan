@@ -11,7 +11,7 @@ case class RuntimeDocumentCache(
   documentUrl: String,
   documentVersionId: Int,
   document: Document[NodeData],
-  meanings: mutable.Map[(Int, Int), Meaning] = mutable.Map.empty,
+  meanings: mutable.Map[(Int, ExternalNodeReference), Meaning] = mutable.Map.empty,
   referents: mutable.Map[Int, Referent] = mutable.Map.empty)
 
 // TODO: working documents have a url but no version — they need a separate

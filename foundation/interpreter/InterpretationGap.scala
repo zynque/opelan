@@ -8,11 +8,16 @@ case class BadDefinition(message: String)
 
 enum InterpretationGap {
   case MissingNode(ref: ExternalNodeReference)
-  case MissingPerspective(ref: ExternalNodeReference, perspectiveId: Int)
+  case MissingPerspective(ref: ExternalNodeReference, perspective: ExternalNodeReference)
   case BadTypeDefinition(ref: ExternalNodeReference, defn: BadDefinition)
   case MissingDocument(documentUrl: String)
   case CyclicReference(ref: ExternalNodeReference)
   case ExpectedDefinition(ref: ExternalNodeReference)
+
+  // Evaluation gaps
+  case ExpectedChildAtIndex(meaning: Meaning, index: Int)
+  case ExpectedSingleChild(meaning: Meaning)
+  case ExpectedSingleChildWithIntData(meaning: Meaning)
 }
 
 // Gaps render uniformly at the tree level — a gap-bearing node — so this is
