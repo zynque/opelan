@@ -14,9 +14,11 @@ import scala.collection.mutable
 val foundationDocument: Document[NodeData] =
   buildDocument(Detached.sl("foundation"))
 
-// The seeded foundational vocabulary — arithmetic for now; other native
-// categories (floats, strings, meta-constructs) add their referents here.
-val nativeReferents: Map[Int, Referent] = arithmeticReferents
+// The seeded foundational vocabulary: machine-owned meta-constructs plus
+// arithmetic. Other native categories (floats, strings) add their referents
+// here as they land.
+val nativeReferents: Map[Int, Referent] =
+  arithmeticReferents ++ metaConstructReferents
 
 // A runtime with the foundation seeded: resolution of foundational defs
 // hits the pre-populated referents and never decodes a document.

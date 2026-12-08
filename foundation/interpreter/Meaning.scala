@@ -8,6 +8,9 @@ enum Shape {
   case Product(elements: List[ExternalNodeReference])
   case Sum(variants: List[ExternalNodeReference])
   case ListOf(element: ExternalNodeReference)
+  // The top shape — any def satisfies it; used by defs like quote whose
+  // children may be any type.
+  case Any
 }
 
 type Meaning = DetachedNode[NodeData]

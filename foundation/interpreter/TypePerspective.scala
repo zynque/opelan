@@ -4,6 +4,8 @@ import opelan.foundation.document.ExternalNodeReference
 
 val typeDefId = 3
 val typeDefRef = ExternalNodeReference(foundationUrl, 0, typeDefId)
+val anyDefId = 6
+val anyDefRef = ExternalNodeReference(foundationUrl, 0, anyDefId)
 
 // The machine-owned meta-perspective: a definition node folded under it
 // yields the Type it declares. All other perspective changes are parameters
