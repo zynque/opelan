@@ -4,7 +4,15 @@ import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData
 import opelan.foundation.document.ExternalNodeReference
 
-// Currently unused, hand-written conception of core concepts
+// Hand-written conception of core concepts
+// integration into the larger project is in progress
+
+/* Interpretation
+   Documents are abstract syntax trees with stable node identifiers.
+   Interpretation of a document uses those stable identifiers
+   to aggressively cache results, and produces a document's meaning,
+   represented as a detached tree
+*/
 
 def interpret[T](ref: ExternalNodeReference,
                  perspective: Perspective[T],
@@ -104,16 +112,20 @@ def applyInterpreter(referent: Referent,
                     visiting: Set[ExternalNodeReference],
                     documentCache: RuntimeDocumentCache,
                     cache: RuntimeCache): Meaning =
+
+  def interpretChildren(): Vector[Meaning] = {
+    documentCache.document.childrenOf(ref.nodeId)
+      .map(id => interpretInDocument(
+        ref.copy(nodeId = id), perspective, visiting, documentCache, cache))
+      .toVector
+  }
+
   referent match {
     case Referent.Definition(t) =>
-      t.meanings.get(perspective) match {
-        case Some(definitionMeaning) =>
-          val children = documentCache.document.childrenOf(ref.nodeId)
-            .map(id => interpretInDocument(
-              ref.copy(nodeId = id), perspective, visiting, documentCache, cache))
-            .toVector
-          evaluateMeaning(definitionMeaning, children, perspective, visiting, cache)
-        case None => gapMeaning(InterpretationGap.MissingPerspective(ref, perspective))
-      }
+      val children = interpretChildren()
+      applyDefMeaning(ref, t, Map.empty, children, perspective, visiting, cache)
+    case Referent.Host(t, natives) =>
+      val children = interpretChildren()
+      applyDefMeaning(ref, t, natives, children, perspective, visiting, cache)
     case Referent.Gap(gap) => gapMeaning(gap)
   }
