@@ -82,6 +82,41 @@ behavior is bound to code rather than derived from rules, so an entry
 declares the contract the substrate implements rather than defining it.
 The Scala substrate is expected to shrink toward it over time.
 
+## Interpretation
+
+**Perspective**:
+An angle from which a document is read, such as evaluation, printing, editing, or type-decoding. Interpretation produces a different **Meaning** under each perspective.
+
+**Meaning**:
+What a node or definition resolves to under a **Perspective**.
+Meanings are represented as trees.
+
+**Open meaning**:
+A **Meaning** with `use` slots, awaiting application. Evaluating it
+binds the slots to arguments and closes it. A residual program is an open meaning reduced to primitives.
+
+**Closed meaning**:
+The result of evaluating an **Open meaning** against its arguments.
+
+**Evaluation**:
+Applying an **Open meaning** against its argument terms.
+
+**Use slot**:
+The hole in an **Open meaning** that binds to the i-th argument at
+application — `use(0)`.
+
+**Quote**:
+A construct that returns its child unevaluated.
+
+**Referent**:
+What a reference resolves to once dereferenced — always a definition or a
+gap, never a raw content node. It may be a decoded user-defined `Definition` or a seeded `Native`.
+
+**Native**:
+Bound host code implementing a definition's **Meaning** under a
+**Perspective** — the irreducible floor where open meanings end
+(arithmetic, host IO). Includes a raw host language function for execution as well as a structured representation for inspectability.
+
 ## Surfaces
 
 **Surface**:
