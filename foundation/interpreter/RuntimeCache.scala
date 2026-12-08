@@ -1,4 +1,4 @@
-package opelan.foundation
+package opelan.foundation.interpreter
 
 import opelan.foundation.document.Document
 import opelan.foundation.document.NodeData
