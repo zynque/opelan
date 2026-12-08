@@ -38,14 +38,14 @@ def evaluateReferent(ref: ExternalNodeReference,
   referent match {
     case Referent.Definition(t) =>
       applyDefMeaning(ref, t, Map.empty, evaluatedArgs, perspective, visiting, cache)
-    case Referent.Host(t, natives) =>
+    case Referent.Native(t, natives) =>
       applyDefMeaning(ref, t, natives, evaluatedArgs, perspective, visiting, cache)
     case Referent.Gap(gap) => gapMeaning(gap)
   }
 }
 
 // t: Type holds a structured model representing the definition
-//    of a host-level foundational construct
+//    of a natively-implemented foundational construct
 //    Generally used for docs, view/print perspectives
 //
 // for evaluation/execution, the native perspective will generally be used

@@ -124,7 +124,7 @@ def applyInterpreter(referent: Referent,
     case Referent.Definition(t) =>
       val children = interpretChildren()
       applyDefMeaning(ref, t, Map.empty, children, perspective, visiting, cache)
-    case Referent.Host(t, natives) =>
+    case Referent.Native(t, natives) =>
       val children = interpretChildren()
       applyDefMeaning(ref, t, natives, children, perspective, visiting, cache)
     case Referent.Gap(gap) => gapMeaning(gap)

@@ -29,7 +29,7 @@ val evalPerspective: Perspective[Meaning] = new Perspective {
 
 // A minimal foundational vocabulary: `int` and `add`. Foundational types are
 // seeded into the foundation's referents cache — they never decode through
-// typePerspective. `add` is a host def: its eval implementation is bound code
+// typePerspective. `add` is a native def: its eval implementation is bound code
 // on the Referent rather than an open term in Type.meanings.
 val intType = Type(Shape.Product(Nil), intDefRef, Map.empty)
 
@@ -54,7 +54,7 @@ def seededRuntimeCache(store: Store): RuntimeCache = {
   cache.documentCaches((foundationUrl, 0)) =
     RuntimeDocumentCache(foundationUrl, 0, foundationDocument,
       referents = mutable.Map(
-        addDefId -> Referent.Host(addType, Map(evalDefRef -> addInterpreter)),
-        intDefId -> Referent.Definition(intType)))
+        addDefId -> Referent.Native(addType, Map(evalDefRef -> addInterpreter)),
+        intDefId -> Referent.Native(intType, Map.empty)))
   cache
 }

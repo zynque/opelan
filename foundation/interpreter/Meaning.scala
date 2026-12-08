@@ -25,10 +25,10 @@ trait Perspective[T] {
 }
 
 // What a reference resolves to: a definition decoded from a document, a
-// host-seeded definition with bound-code implementations per perspective,
+// definition with native bound-code implementations per perspective,
 // or a gap.
 enum Referent {
   case Definition(t: Type)
-  case Host(t: Type, natives: Map[ExternalNodeReference, NodeInterpreter])
+  case Native(t: Type, natives: Map[ExternalNodeReference, NodeInterpreter])
   case Gap(gap: InterpretationGap)
 }
