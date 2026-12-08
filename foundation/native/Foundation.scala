@@ -1,0 +1,29 @@
+package opelan.foundation.native
+
+import opelan.foundation.document.Detached
+import opelan.foundation.document.Document
+import opelan.foundation.document.NodeData
+import opelan.foundation.document.buildDocument
+import opelan.foundation.document.store.Store
+import opelan.foundation.interpreter._
+
+import scala.collection.mutable
+
+// The foundation document is a stub: referents are pre-seeded, so its nodes
+// are never read — it exists so foundational refs have a home.
+val foundationDocument: Document[NodeData] =
+  buildDocument(Detached.sl("foundation"))
+
+// The seeded foundational vocabulary — arithmetic for now; other native
+// categories (floats, strings, meta-constructs) add their referents here.
+val nativeReferents: Map[Int, Referent] = arithmeticReferents
+
+// A runtime with the foundation seeded: resolution of foundational defs
+// hits the pre-populated referents and never decodes a document.
+def seededRuntimeCache(store: Store): RuntimeCache = {
+  val cache = RuntimeCache(store)
+  cache.documentCaches((foundationUrl, 0)) =
+    RuntimeDocumentCache(foundationUrl, 0, foundationDocument,
+      referents = mutable.Map(nativeReferents.toSeq*))
+  cache
+}

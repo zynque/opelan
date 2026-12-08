@@ -7,6 +7,7 @@ import opelan.foundation.document.NodeData
 import opelan.foundation.document.ExternalNodeReference
 import opelan.foundation.document.buildDocument
 import opelan.foundation.document.store.Store
+import opelan.foundation.native.{addDefRef, seededRuntimeCache}
 
 class InterpretSuite extends munit.FunSuite {
 

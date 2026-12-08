@@ -80,7 +80,9 @@ def getSingularChild(meaning: Meaning): Meaning = {
   }
 }
 
+// Machine-owned meta-constructs: evaluator-handled, addressed by ref like
+// every other def, never dispatched to a Type's meanings.
 object FoundationConstructs {
-  val use = ExternalNodeReference("com.opelan:foundation", 0, 0)
-  val quote = ExternalNodeReference("com.opelan:foundation", 0, 1)
+  val use = ExternalNodeReference(foundationUrl, 0, 4)
+  val quote = ExternalNodeReference(foundationUrl, 0, 5)
 }

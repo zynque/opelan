@@ -18,6 +18,7 @@ enum InterpretationGap {
   case ExpectedChildAtIndex(meaning: Meaning, index: Int)
   case ExpectedSingleChild(meaning: Meaning)
   case ExpectedSingleChildWithIntData(meaning: Meaning)
+  case EvaluationError(message: String)
 }
 
 // Gaps render uniformly at the tree level — a gap-bearing node — so this is
