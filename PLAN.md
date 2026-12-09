@@ -6,7 +6,10 @@ What doesn't yet work and what comes next.
 minimal Scala: the examples reduce to dialect documents over
 foundational constructs, ordered structure-before-notation
 (`CORE-DESIGN.md`) so the definition language self-describes in the
-platform.
+platform. The mechanism is the interpretation runtime —
+`foundation/interpreter` (document fold + open-meaning evaluation
+under named perspectives) plus `foundation/native` (the seeded
+vocabulary) — which is replacing the `means` engine path.
 
 ## Known gaps
 
@@ -21,6 +24,9 @@ platform.
 - **Old stores aren't migrated.** For now we make no attempt to migrate old stored documents. Anything intended to be persisted should be saved within the Scala code itself.
 - **Vocabularies are descriptive only:** Node terms aren't checked, and the
   gap/typing machinery isn't folded into the document model.
+- **`means` engine is deprecated:** the interpretation runtime replaces it;
+  pieces may be deleted or broken mid-flight — no adapters and no
+  stored-document migrations at this stage.
 - **No network transport or presence:** Sync is tab-to-tab only.
 
 ## Open design questions
@@ -75,7 +81,72 @@ the platform, closes before the text surface needs to. Notation is
 then a projection over the core, and the platform services layer on
 either side of it.
 
+### The interpretation path
+
+Ordered steps realizing Phase A items 1–3 through the interpreter
+(`foundation/interpreter` + `foundation/native`) — each ends in
+something visible. Everything here is prototype and disposable:
+machinery is replaced outright, old pieces may break temporarily,
+and nothing migrates.
+
+1. **Dual-run the expression pane.** Seed the expr lang doc's def
+   nodeIds as `Referent.Native` in its document cache — a shim
+   letting `+`/`*` resolve to the arithmetic natives without def
+   decode — then run `interpret(ref, evalPerspective, cache)`
+   beside `evalTerm` and show both results. Requires the
+   `RuntimeCache` working-doc lifecycle (live unversioned docs).
+   *Visible:* the app evaluates through the new machine, with the
+   old engine as the comparison oracle.
+2. **`typePerspective.run` — real def decode.** Decode a def node's
+   folded meaning tree into `Type`: the type vocabulary
+   (`product`/`sum`/`list`/`element`) seeded as natives in
+   `foundation/native`, and meaning clauses decoded into open
+   meanings (placeholders → `use` slots). The expr lang doc's defs
+   then resolve for real; the step-1 shim dissolves. Also pulls in
+   `NodeData.Import` arms for `internalizeRefs`/
+   `extractExternalized`. *Visible:* a user-authored definition
+   computes. *Deletes:* `foundation/means/engine` (`evalTerm`,
+   `Compile`, `Print`) — evaluation is now interpretation.
+3. **Shape-derived universal editor.** `Shape → editor view`, a
+   pure function over `Type` (no interpreter dependency): Product
+   as labeled fields, Sum as a variant chooser plus the chosen
+   variant's editor, ListOf as add/remove/move rows, leaves as
+   literal inputs, unfilled slots rendered as structural gaps.
+   Becomes every definition's default `edit` meaning — pointed at
+   the def vocabulary it is the definition-authoring editor.
+   *Visible:* a live structured editor for any declared type.
+4. **View perspective + UI vocabulary.** A `view` perspective whose
+   carrier is `ViewTree`, plus `foundation/native` defs (`text`,
+   `row`, `column`, `button`, …) whose view-natives emit view
+   nodes; a definition's view-meaning composes them — `counter`'s
+   is `row(button("-"), text(use(0)), button("+"))`. This is also
+   the override layer over the shape-derived editor.
+   *Visible:* a UI assembled by a definition.
+5. **Lambda calculus.** An `lc` dialect doc (`lam`/`app`/`var`)
+   whose eval clauses implement substitution or environment-passing
+   — pulls the deferred machine items as needed: lazy argument env,
+   `if`/`eq`/`bool` natives, term-evaluation cycle guard, a closure
+   representation. *Visible:* `(λx. x+1) 41 → 42` — a real language
+   authored in the platform.
+6. **Deprecation sweep.** Close out whatever `foundation/means`
+   remains (text-side machinery, dead `Rule`/`Pattern` paths),
+   stale `ShapesAndMeaning.scala`, dead example harnesses; update
+   glossary terms accordingly.
+7. **Design-doc consistency pass** *(independent — anytime).*
+   Sweep `CORE-DESIGN.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the
+   `foundation/**` DESIGNs for terminology predating the
+   interpreter — align to `GLOSSARY.md` §Interpretation
+   (perspective, meaning, open/closed meaning, referent, native);
+   mark `foundation/means/*` docs deprecated; add `DESIGN.md`s for
+   `foundation/interpreter` and `foundation/native`.
+
 ### Phase A — the structural core
+
+Items 1–3 below are being realized through the interpretation path
+above (the interpreter machinery rather than the `means` engine);
+the prose is the fuller target description. Phase B's clause
+introductions stay — they author the meanings the interpreter
+dispatches.
 
 1. **Signatures on definitions.** A definition's stored form becomes
    its shape — product (a fixed tuple of typed slots), sum (a
