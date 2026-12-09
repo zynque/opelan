@@ -7,10 +7,10 @@ import opelan.foundation.interpreter._
 // evaluator (use/quote are intercepted before dispatch), so reaching them
 // through ordinary dispatch correctly produces a MissingPerspective gap.
 val anyType = Type(Shape.Any, anyDefRef, Map.empty)
-val useType = Type(Shape.Product(List(intDefRef)), FoundationConstructs.use, Map.empty)
-val quoteType = Type(Shape.Product(List(anyDefRef)), FoundationConstructs.quote, Map.empty)
+val useType = Type(Shape.Product(List(intDefRef)), useDefRef, Map.empty)
+val quoteType = Type(Shape.Product(List(anyDefRef)), quoteDefRef, Map.empty)
 
 val metaConstructReferents: Map[Int, Referent] = Map(
-  anyDefId -> Referent.Native(anyType, Map.empty),
-  FoundationConstructs.useDefId -> Referent.Native(useType, Map.empty),
-  FoundationConstructs.quoteDefId -> Referent.Native(quoteType, Map.empty))
+  anyDefRef.nodeId -> Referent.Native(anyType, Map.empty),
+  useDefRef.nodeId -> Referent.Native(useType, Map.empty),
+  quoteDefRef.nodeId -> Referent.Native(quoteType, Map.empty))

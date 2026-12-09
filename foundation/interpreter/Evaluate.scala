@@ -17,10 +17,9 @@ def evaluateMeaning(meaning: Meaning,
 ): Meaning = {
   // TODO: eval args/children only on demand with lazy-env/thunks
   // TODO: need to guard against cycles in evaluation
-  import FoundationConstructs._
   meaning.data match {
-    case NodeData.ExternalNodeRef(`use`) => getArgumentAtIndex(meaning, arguments)
-    case NodeData.ExternalNodeRef(`quote`) => getSingularChild(meaning)
+    case NodeData.ExternalNodeRef(`useDefRef`) => getArgumentAtIndex(meaning, arguments)
+    case NodeData.ExternalNodeRef(`quoteDefRef`) => getSingularChild(meaning)
     case NodeData.ExternalNodeRef(ref) => evaluateReferent(ref, meaning, arguments, perspective, visiting, cache)
     case _ => meaning
   }
@@ -78,13 +77,4 @@ def getSingularChild(meaning: Meaning): Meaning = {
     case child::Nil => child
     case _ => gapMeaning(InterpretationGap.ExpectedSingleChild(meaning))
   }
-}
-
-// Machine-owned meta-constructs: evaluator-handled, addressed by ref like
-// every other def, never dispatched to a Type's meanings.
-object FoundationConstructs {
-  val useDefId = 4
-  val quoteDefId = 5
-  val use = ExternalNodeReference(foundationUrl, 0, useDefId)
-  val quote = ExternalNodeReference(foundationUrl, 0, quoteDefId)
 }
