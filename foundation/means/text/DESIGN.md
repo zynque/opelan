@@ -1,5 +1,9 @@
 # `foundation/means/text/` — design
 
+> The rule-*text* surface survives — it is the authoring notation for
+> meaning clauses. The engine behind it is deprecated (see
+> [`../DESIGN.md`](../DESIGN.md)).
+
 The text surface of the [`means` rule notation](../DESIGN.md): rule text
 is itself read and printed through the same scannerless combinator
 machinery every language uses (`foundation/grammar`), so the rule

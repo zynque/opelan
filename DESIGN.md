@@ -29,7 +29,9 @@ drive the workbench), `PLAN.md` (current state and next steps), and
 | [`foundation/grammar/`](foundation/grammar/DESIGN.md) | scannerless recovering combinators, lexicons, incremental packrat parsing |
 | [`foundation/language/`](foundation/language/DESIGN.md) | the `Language` trait, text surface, `TextSession`/`InputSessions`/`GapRetry` |
 | [`foundation/langdef/`](foundation/langdef/DESIGN.md) | dialect definitions as `lang:` documents; format in `doc/`, interpretation in `syntax/`, def views in `view/` |
-| [`foundation/means/`](foundation/means/DESIGN.md) | the `means` rule notation; evaluation and rule→combinator compilation in `engine/`, rule text in `text/` |
+| [`foundation/interpreter/`](foundation/interpreter/DESIGN.md) | the interpretation runtime: document fold, perspectives, open-meaning evaluation |
+| [`foundation/native/`](foundation/native/DESIGN.md) | the seeded foundational vocabulary (`Referent.Native` defs) |
+| [`foundation/means/`](foundation/means/DESIGN.md) | *deprecated*: the `means` rule notation — being replaced by the interpreter |
 | [`foundation/view/`](foundation/view/DESIGN.md) | the derived view-tree vocabulary, `SourceRef` provenance, verbosity |
 | [`examples/`](examples/DESIGN.md) | the expression and sheet dialects, the store-first resolver/registry |
 | [`data/storage/`](data/storage/DESIGN.md) | IndexedDB persistence |
@@ -159,8 +161,8 @@ the same document, never edits:
   [`foundation/view`](foundation/view/DESIGN.md).)
 - *Implementation* (show/hide implementation): descend from a construct to
   what it means in the layer below — a rule to its meaning, a meaning to
-  its builtin (see
-  [`foundation/means`](foundation/means/DESIGN.md)), an app to its
+  its native implementation (see
+  [`foundation/native`](foundation/native/DESIGN.md)), an app to its
   dialect document (today's Definition/F12 exit). Orthogonal to detail
   level: an implementation can itself be shown tersely or verbosely.
 - *Scope* (hoist/focus): a subtree becomes the temporary root of the

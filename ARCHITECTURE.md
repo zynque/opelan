@@ -44,7 +44,7 @@ flowchart TB
 
     subgraph Foundation["foundation/ — the pure core (no DOM, no effects)"]
         direction TB
-        Upper["language/ · langdef/ · means/<br/>grammar/ · view/ · version/"]
+        Upper["language/ · langdef/ · means/ (deprecated)<br/>grammar/ · view/ · version/<br/>interpreter/ · native/"]
         Document["document/ (+ typed/, store/)<br/>persistent tree · NodeData · Serial"]
         Upper --> Document
     end
@@ -85,7 +85,9 @@ Dependency rules visible in the diagram:
 flowchart TB
     Langdef["langdef/<br/>dialect definitions as lang: documents<br/>doc/ format · syntax/ interpretation · view/ def views"]
     Language["language/<br/>Language trait · text surface<br/>TextSession · InputSessions · GapRetry"]
-    Means["means/<br/>pattern means meaning rules<br/>engine/ eval+compile · text/ rule syntax"]
+    Interpreter["interpreter/<br/>document fold · perspectives<br/>open-meaning evaluation"]
+    Native["native/<br/>seeded foundational vocabulary"]
+    Means["means/ (deprecated)<br/>pattern means meaning rules<br/>engine/ eval+compile · text/ rule syntax"]
     Grammar["grammar/<br/>scannerless recovering combinators<br/>incremental packrat (Memo, ParseSession)"]
     View["view/<br/>ViewTree · SourceRef provenance · Verbosity"]
     Version["version/<br/>version DAG (itself a document) · LSCA merge base"]
@@ -108,6 +110,9 @@ flowchart TB
     Language --> Document
     Means --> Document
     View --> Document
+    Interpreter --> Document
+    Interpreter --> Store
+    Native --> Interpreter
 ```
 
 Reading bottom-up: `document/` is the substrate — a persistent tree of
@@ -116,7 +121,10 @@ external refs, `GapData`, `SourceRef`). `typed/` fixes the layout that makes a
 tree a *typed document* (type ref + imports + title + content); `store/` makes
 documents addressable and versioned. `grammar/` provides the incremental
 parser machinery; `means/` compiles readable `pattern means meaning` rules
-into those combinators and evaluates against them; `language/` ties it
+into those combinators and evaluates against them (deprecated — being
+replaced); `interpreter/` is the new runtime: a document fold resolving
+each node's def and applying its meaning under a named *perspective*,
+with `native/` seeding the foundational vocabulary; `language/` ties it
 together into the `Language` interface with incremental sessions; `langdef/`
 interprets a stored `lang:` document *as* a `Language` — which is how dialects
 become data. `view/` is the vocabulary languages emit for derived views;
@@ -236,7 +244,9 @@ munit suite in `test/` against the pure core (Scala.js + Node), with
 | Incremental parser combinators | `foundation/grammar` | [link](foundation/grammar/DESIGN.md) |
 | `Language` trait, text/input sessions | `foundation/language` | [link](foundation/language/DESIGN.md) |
 | `lang:` documents → dialects | `foundation/langdef` | [link](foundation/langdef/DESIGN.md) |
-| `means` rules, engine, rule text | `foundation/means` | [link](foundation/means/DESIGN.md) |
+| Interpretation runtime | `foundation/interpreter` | [link](foundation/interpreter/DESIGN.md) |
+| Seeded foundational vocabulary | `foundation/native` | [link](foundation/native/DESIGN.md) |
+| `means` rules, engine, rule text (deprecated) | `foundation/means` | [link](foundation/means/DESIGN.md) |
 | View-tree vocabulary | `foundation/view` | [link](foundation/view/DESIGN.md) |
 | Demo dialects, resolver | `examples` | [link](examples/DESIGN.md) |
 | Component runtime | `ui/fp` | [link](ui/fp/DESIGN.md) |

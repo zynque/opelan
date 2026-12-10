@@ -130,8 +130,7 @@ and nothing migrates.
    authored in the platform.
 6. **Deprecation sweep.** Close out whatever `foundation/means`
    remains (text-side machinery, dead `Rule`/`Pattern` paths),
-   stale `ShapesAndMeaning.scala`, dead example harnesses; update
-   glossary terms accordingly.
+   dead example harnesses; update glossary terms accordingly.
 7. **Design-doc consistency pass** *(independent — anytime).*
    Sweep `CORE-DESIGN.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the
    `foundation/**` DESIGNs for terminology predating the

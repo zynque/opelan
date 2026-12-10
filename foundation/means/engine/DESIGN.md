@@ -1,5 +1,12 @@
 # `foundation/means/engine/` — design
 
+> **Deprecated.** Replaced by [`../../interpreter`](../../interpreter/DESIGN.md):
+> meaning terms are open meanings evaluated by `evaluateMeaning` —
+> `use`/`quote` survive as meta-constructs; `builtin` became
+> `Referent.Native` ([`../../native`](../../native/DESIGN.md)), and
+> `literal` dissolved (leaves self-mean). Kept for the `Desugar`/
+> `Compile` design notes until the old path is removed.
+
 The rule engine: what a matched rule's meaning evaluates to, and how
 rule sets compile down to [`foundation/grammar`](../../grammar/DESIGN.md)
 combinator compositions.

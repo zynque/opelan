@@ -1,5 +1,14 @@
 # `foundation/means/` — the `means` rule notation (in progress)
 
+> **Deprecated mechanism.** The engine behind this notation
+> (`engine/`) is being replaced by the interpretation runtime in
+> [`../interpreter`](../interpreter/DESIGN.md): rules' meaning terms
+> become *open meanings* under named perspectives, and builtins
+> become natives (`Referent.Native` in [`../native`](../native/DESIGN.md)).
+> The notation itself — rules, placeholders, precedence, examples —
+> remains the authoring surface for meaning clauses (`PLAN.md`,
+> Phase B).
+
 Today a language's meaning is scattered: the grammar maps `"*"` to the
 tag `"mul"` inside a combinator tree, the vocabulary separately declared
 `mul` as `Fixed(2)`, a pretty-printer re-encodes precedence for printing,
@@ -145,7 +154,7 @@ axis.
 dependency graph, never back up. Dependencies are between *rules*, not
 languages, so one language may bundle several layers: `a % means a / 100`
 sits above the `/` rule, which sits above `div`, which bottoms out in a
-builtin (today's `Impls` registry in
+native (today's `Impls` registry in
 [`../langdef`](../langdef/DESIGN.md) — the "already understood"
 arithmetic). Authors don't number layers; a rule's layer is one above
 the highest rule its meaning uses. Show/hide implementation walks this

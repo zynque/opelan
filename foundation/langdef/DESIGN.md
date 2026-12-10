@@ -7,7 +7,8 @@ rules — each term's first meaning occurrence is its declaration), a
 `means` rule set, view bindings, and an input grammar. `langDefDoc`
 encodes a def as a typed `lang:` document; `langDefFromDocument` reads
 it back recoveringly; `compileRules` (in
-[`../means/engine/`](../means/engine/DESIGN.md)) turns the rules into a
+[`../means/engine/`](../means/engine/DESIGN.md) — deprecated, being
+replaced by `../interpreter`) turns the rules into a
 total parser over the lexicon's recovery; and `DefLanguage` turns a def
 into a live `Language`. A
 def doc's sections and rule nodes are constructs
@@ -15,7 +16,7 @@ of `lang: language` (`metaTerms`) — *placeholders*: their vocabulary
 lives in the placeholder registry (`PlaceholderTerms.scala`), anchored
 in the seeded `opelan:foundation/placeholders` document until `lang:
 language` can declare it in-document. That registry is the second
-category beside the truly foundational primitives: placeholders share
+category beside the truly foundational natives: placeholders share
 the foundation's ambient implementation (name↔ref with no stored
 entry) but are marked as terms intended to move up out of the
 foundation layer once it is rich enough to define them — the sheet's
@@ -30,7 +31,8 @@ emits that ref for each node it builds. Semantics the def names by
 string — lexicons, view renderers, builtin input parsers — resolve
 through an `Impls` bundle (`Builtins.scala`, also `ViewContext`: the
 view's settings plus the language's current input grammar): honest
-scaffolding while behavior still lives in code. The input grammar
+scaffolding while behavior still lives in code — the end state is
+`Referent.Native` seeds ([`../native`](../native/DESIGN.md)). The input grammar
 (`InputParserDef.Language(ref, fallback)`, `InputGrammar.scala`) names
 another dialect by ref, which is how the sheet's cells parse with
 `lang: expression`. `DefDocEncode`/`DefDocDecode`/`DefDocReader` (in
@@ -48,7 +50,7 @@ subtree (`doc/RuleEncode`, `doc/RuleDocDecode`, `doc/RuleLink`). Like
 every construct use, a meaning names its constructor by reference:
 `add(a, b)` is a node whose data refers to `add`'s term entry — a
 declared term's first meaning occurrence, or the ambient ref it
-names: foundation primitives and placeholders are ambient
+names: foundation natives and placeholders are ambient
 (`ambientRefs`/`ambientTermOf`, built on `foundationalOf` +
 `placeholderOf`), and a ref into another definition's document names
 itself through that definition's own vocabulary, resolved through the

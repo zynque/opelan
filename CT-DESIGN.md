@@ -62,7 +62,7 @@ type ref — is the constructor tag: which branch of `F` built it. And
 a document is not one term but a term *store*: stable node ids let
 subterms be shared, referenced, and edited by identity.
 
-## Meanings are algebras; a definition is a map of clauses
+## Meanings are algebras; a definition is a map of open meanings
 
 To consume a recursive ADT, programmers familiar with recursion will
 handle each constructor *given the already-computed results of its
@@ -78,10 +78,11 @@ A : F(V) -> V
 
 `V` is called the **carrier** — what the fold computes into. Here is
 the unifying move: *every named meaning is an algebra for the same
-`F`, differing only in carrier.* A definition contributes clauses to
-whichever algebras it participates in — so a definition is a shape
-plus a partial, algebra-valued map over an open set of interpretation
-names:
+`F`, differing only in carrier.* A definition contributes an **open
+meaning** to whichever algebras it participates in — a term tree with
+`use` slots standing in for the child positions (a native binds the
+same shape directly in host code) — so a definition is a shape plus a
+partial map over an open set of **perspectives**:
 
 ```
 | meaning   | carrier | the fold computes
@@ -118,13 +119,15 @@ tree — **every compositional interpretation of a document is a
 fold.** The workbench's dispatch is the fold applicator: ask a node
 for a named meaning — `edit` by default — and fold.
 
-Two meanings carry universal default clauses, which is what makes
-them total:
+Two meanings carry universal defaults, which is what makes them
+total:
 
 - `eval`'s default is the initial algebra itself — the clause
   "rebuild the constructor over the folded children". `eval` with no
   authored clauses is the *identity fold*, the tree carried to
-  itself: quotation for free.
+  itself: quotation for free. (The machine currently reports a
+  missing eval meaning as an interpretation gap instead — whether
+  the identity fold becomes the eval default remains open.)
 - `edit`'s default is a *generic* fold computed from the shape of `F`
   alone — rows for products, a choice widget for sums, a list widget
   for lists — which is why the default editor needs no authoring.
@@ -147,10 +150,11 @@ the inverse question: which constructors land in `Expr`?
 
 ## Derived definitions are algebras-as-data
 
-A primitive binds its clauses to host code — like a native method. A
+A **native** definition binds its clauses to host code. A
 derived definition is clauses encoded in the object language itself:
-each clause is a term — a tree over Σ — that *evaluates* to a
-function. So `eval` is the interpretation that interprets the others:
+each clause is an open meaning — a term tree over Σ — *evaluated*
+against the arguments it is applied to. So `eval` is the
+interpretation that interprets the others:
 a fold that produces folds, the way an interpreter written in its own
 language turns source into behavior. The fold over instances runs on
 algebras obtained by folding definitions — this staging is why `eval`
@@ -200,9 +204,9 @@ tabulation to what observation demands.
 ## Bootstrap is a self-encoding signature
 
 Bootstrap completes when Σ can describe itself — a type language in
-which declarations, shapes, and meaning clauses are all trees over Σ,
+which declarations, shapes, and open meanings are all trees over Σ,
 surfaced and evaluated by the same folds. A schema expressed in its
-own data format. The primitives are the algebra clauses that can't be
+own data format. The natives are the algebra clauses that can't be
 trees; everything else is a term.
 
 The deferred features sit outside this picture deliberately: the

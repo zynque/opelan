@@ -39,18 +39,21 @@ A **definition** is the node a type reference resolves to — the type
 itself. It declares a shape and a map of named interpretations:
 
 ```
-Definition = { shape    : Shape                -- what instances' children are
-             , meanings : List[Meaning]        -- the interpretations it contributes to
+Definition = { shape    : Shape                        -- what instances' children are
+             , meanings : Map[Perspective, Meaning]    -- open meanings keyed by perspective
              }
 ```
 
-A **meaning** is a named interpretation of nodes, folded bottom-up:
-each clause computes from the node itself plus its children's results
-under the same meaning:
+A **meaning** is what a node resolves to under a **perspective**: a
+detached term tree. Interpretation folds a document bottom-up into
+meanings, then the perspective's `run` projects the meaning into its
+carrier — `run` is delivery, not a second interpretation.
 
-```
-Meaning(I) = (node, children: [I]) -> I        -- the carrier I varies per meaning
-```
+A definition's contributed meaning is an *open meaning*: a term tree
+with `use(i)` slots that bind positionally to the evaluated children
+at application. Natives (`foundation/native`) bind the same shape in
+host code — `(ref, children: [Meaning]) -> Meaning` — the
+irreducible floor where open meanings end.
 
 Two default meanings exist for every
 type whether or not the definition contributes any:
@@ -59,7 +62,9 @@ type whether or not the definition contributes any:
   constructor applied to evaluated children — the node itself. Every
   node denotes some tree; a clause is needed only when instances
   *compute* (`mul` → arithmetic) rather than merely *are* content (a
-  markdown paragraph).
+  markdown paragraph). (The machine currently reports a missing eval
+  meaning as an interpretation gap rather than applying the default —
+  whether self-meaning should be the eval default remains open.)
 - **`edit`** — the editor: a view fused with its edit behavior.
   Default clause: shape-derived. Every node is
   editable before anyone writes a view for it.
@@ -70,11 +75,13 @@ lacking a meaning simply has no interpretation under it.
 
 Two kinds of definition:
 
-- **Primitive** — shape and meanings bound in the platform: the
-  glossary's *foundational definitions* (arithmetic, quoting, leaf
-  literals, view elements). The irreducible seed.
-- **Derived** — the definition is itself a document; its meanings are
-  evaluated through the `eval` meaning — the staging point the
+- **Native** — shape and meanings bound in the platform (a seeded
+  `Referent.Native`): the glossary's *foundational definitions*
+  (arithmetic, meta-constructs, leaf literals, view elements). The
+  irreducible seed.
+- **Derived** — the definition is itself a document, decoded to a
+  `Type` (a `Referent.Definition`); its meanings are open meanings
+  evaluated through the `eval` perspective — the staging point the
   whole dispatch stands on. Like a Lisp where special forms are
   user-defined documents and every special form carries its own
   editing surface.
@@ -117,7 +124,7 @@ Every meaning is a fold: compositional and bottom-up
 ```
 | meaning                     | carrier             | computes
 |-----------------------------|---------------------|---------------------------
-| eval                        | Value               | what the node denotes
+| eval                        | Meaning             | what the node denotes — `run` is identity
 | edit, preview, formulas ... | Editor Segment      | projections you interact with
 | print                       | (prec, String)      | text — precedence rides the carrier
 | compile                     | tree of another signature | another language's terms
@@ -163,7 +170,8 @@ The `edit` clause for a type is resolved through a chain of defaults:
 - **Shape-derived** — rows for products, a dropdown for sums,
   add/remove for lists (*Type shapes*). The universal default clause.
 - **Pattern-derived** — a rule's pattern renders as a form: a text box
-  per leaf slot, a nested editor per child slot (`foundation/means`).
+  per leaf slot, a nested editor per child slot (the `foundation/means`
+  notation layer).
 - **Authored** — clauses written in the view vocabulary, per type.
 - **Text** — a surface like any other: parse and print compiled from
   the same rules. The whole recovering-parser stack defers with it —
@@ -185,12 +193,13 @@ eval(node, memo):
     leaf(v) -> v
     Ref(r)  ->
       memo.getOrElseUpdate(node.id,
-        meaning(resolve(r), eval)(node, node.children.map(c => eval(c, memo))))
+        apply(resolve(r), eval, node.children.map(c => eval(c, memo))))
 
-meaning(def, name) =
-  def.meanings[name] present -> the function it denotes   -- derived: eval the term
-                                                         -- primitive: bound code
-  absent                     -> name's default clause
+apply(def, perspective, args) =
+  def.meanings[perspective] present -> evaluate the open meaning,
+                                       args bound to its use slots
+  absent -> def's native under the perspective, if any  -- bound code
+            otherwise -> interpretation gap (MissingPerspective)
 ```
 
 ## Incrementality
@@ -231,12 +240,14 @@ by (term, meaning).
 
 ## Bootstrap
 
-The seed is the smallest set of primitives for which a definition
+The seed is the smallest set of natives for which a definition
 document can be authored, surfaced, and interpreted *in the platform*:
 
 ```
-seed = { eval terms    : use, quote, literal, builtin, construct-application
-       , shapes    : product, sum, list             -- the shape vocabulary
+seed = { meta-constructs : use, quote               -- evaluator-handled
+       , natives    : arithmetic, view elements, ... -- Referent.Native seeds
+                                                     -- (application is implicit in node shape)
+       , shapes    : product, sum, list, any         -- the shape vocabulary
        , editor terms : input, label, row, ...      -- the view vocabulary for `edit` meanings
        , edit ops      : the EditOp set
        }

@@ -19,7 +19,9 @@ The `lang:` document format for a `LanguageDef`/rule set
   the source wrote them unspaced; the meaning is the term subtree.
 - **`RuleLink`** — points each meaning's `use`/`source`/`builtin`/
   `literal` operand at the placeholder piece node it names, so a
-  placeholder rename heals every use.
+  placeholder rename heals every use. (The `source`/`builtin`/`literal`
+  operands are the old meaning builtins — being replaced by
+  meta-construct refs and natives; `use` survives.)
 - **`DefDocText`** — the `lang:` document's text surface
   (`foundation/language/DocText.scala`): the content subtree as an
   outline in which meta constructs print by name and each `definition`

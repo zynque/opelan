@@ -19,7 +19,9 @@ object NodeData {
   case class InternalNodeRef(nodeId: Int) extends NodeData
   case class ExternalNodeRef(ref: ExternalNodeReference) extends NodeData
 
-  // used only by new core in 'ShapesAndMeaning.scala'
+  // An imports-section entry: an alias for an external ref, so content
+  // nodes reference it by ordinary InternalNodeRef. The interpreter
+  // dereferences through it (foundation/interpreter).
   case class Import(ref: ExternalNodeReference) extends NodeData
 
   // Provenance in a derived tree (e.g. a view tree produced by

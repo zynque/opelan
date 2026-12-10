@@ -74,11 +74,12 @@ language gets that is not itself definable in documents: the `gap`
 operand term, the recovery floor, and the foundational definitions.
 
 **Foundational definitions**:
-The fixed, minimal primitive vocabulary's own definition entries —
+The fixed, minimal vocabulary's own definition entries —
 name, signature, documentation, worked examples — for the irreducible
-primitives and effects (arithmetic, IO, randomness, rendering) that
+natives and effects (arithmetic, IO, randomness, rendering) that
 cannot themselves be documents. Their form differs from authored defs:
-behavior is bound to code rather than derived from rules, so an entry
+behavior is bound to code (a seeded `Native` referent) rather than
+derived from rules, so an entry
 declares the contract the substrate implements rather than defining it.
 The Scala substrate is expected to shrink toward it over time.
 
@@ -93,7 +94,7 @@ Meanings are represented as trees.
 
 **Open meaning**:
 A **Meaning** with `use` slots, awaiting application. Evaluating it
-binds the slots to arguments and closes it. A residual program is an open meaning reduced to primitives.
+binds the slots to arguments and closes it. A residual program is an open meaning reduced to natives.
 
 **Closed meaning**:
 The result of evaluating an **Open meaning** against its arguments.

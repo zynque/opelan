@@ -23,8 +23,14 @@ Packages:
   surface, and text/input sessions
 - [`langdef/`](langdef/DESIGN.md) — dialect definitions as documents:
   the def model, format, interpretation, and views
-- [`means/`](means/DESIGN.md) — the `means` rule notation for defining
-  languages, its engine, and its text surface
+- [`interpreter/`](interpreter/DESIGN.md) — the interpretation
+  runtime: the document fold, perspectives, and open-meaning
+  evaluation
+- [`native/`](native/DESIGN.md) — the seeded foundational vocabulary
+  (`Referent.Native` defs)
+- [`means/`](means/DESIGN.md) — *deprecated*: the `means` rule
+  notation for defining languages — being replaced by the
+  interpretation runtime
 - [`view/`](view/DESIGN.md) — the derived view-tree vocabulary
 
 ## Gaps — *Never broken*
