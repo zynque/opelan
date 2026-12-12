@@ -13,13 +13,20 @@ val intType = Type(Shape.Product(Nil), intDefRef, Map.empty)
 
 // A seeded native def over ints: f receives the IntData payloads of the
 // evaluated children; failures become EvaluationError gaps, never throws.
+// A gap child propagates — a gap inputs means a gap result.
 def intsDef(defRef: ExternalNodeReference, f: List[Int] => Int): (Int, Referent) = {
   val impl = new NodeInterpreter {
     def interpret(ref: ExternalNodeReference, children: List[Meaning]): Meaning = {
-      val args = children.map(_.data).collect { case NodeData.IntData(n) => n }
-      try DetachedNode.leaf(NodeData.IntData(f(args)))
-      catch { case e: RuntimeException =>
-        gapMeaning(InterpretationGap.EvaluationError(e.getMessage)) }
+      children.map(_.data).collectFirst { case g: NodeData.GapData => g }
+        match {
+          case Some(gap) => DetachedNode.leaf(gap)
+          case None =>
+            val args = children.map(_.data)
+              .collect { case NodeData.IntData(n) => n }
+            try DetachedNode.leaf(NodeData.IntData(f(args)))
+            catch { case e: RuntimeException =>
+              gapMeaning(InterpretationGap.EvaluationError(e.getMessage)) }
+        }
     }
   }
   defRef.nodeId -> Referent.Native(

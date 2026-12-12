@@ -22,8 +22,11 @@ val nativeReferents: Map[Int, Referent] =
 
 // A runtime with the foundation seeded: resolution of foundational defs
 // hits the pre-populated referents and never decodes a document.
-def seededRuntimeCache(store: Store): RuntimeCache = {
-  val cache = RuntimeCache(store)
+// `nativeSeeds` seeds further document caches by url — the step-1 shim
+// resolving a dialect doc's construct anchors without def decode.
+def seededRuntimeCache(store: Store,
+    nativeSeeds: Map[String, Map[Int, Referent]] = Map.empty): RuntimeCache = {
+  val cache = RuntimeCache(store, nativeSeeds = nativeSeeds)
   cache.documentCaches((foundationUrl, 0)) =
     RuntimeDocumentCache(foundationUrl, 0, foundationDocument,
       referents = mutable.Map(nativeReferents.toSeq*))

@@ -1,5 +1,6 @@
 package opelan.examples
 
+import opelan.examples.expr.exprNativeSeeds
 import opelan.examples.markdown._
 import opelan.examples.sheet._
 import opelan.foundation.document._
@@ -69,7 +70,11 @@ def languageFromDef(
     seen: Set[String] = Set.empty): Language =
   new DefLanguage(d, implsFor(d),
     ref => languageForRef(ref, store, seen + d.typeRef.documentUrl),
-    dd => Some(languageFromDef(dd, store, seen + d.typeRef.documentUrl)))
+    dd => Some(languageFromDef(dd, store, seen + d.typeRef.documentUrl)),
+    // The step-1 shim: refs into the expr lang doc resolve to the
+    // arithmetic natives wherever they appear (PLAN, the
+    // interpretation path).
+    store = store, nativeSeeds = exprNativeSeeds)
 
 private def storedLanguage(
     ref: ExternalNodeReference, store: Store,

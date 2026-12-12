@@ -7,6 +7,9 @@ import opelan.foundation.document.ExternalNodeReference
 // from outside or calls authored inside meanings.
 val typePerspective: Perspective[Either[BadDefinition, Type]] = new Perspective {
   val id = typeDefRef
-  def run(meaning: Meaning): Either[BadDefinition, Type] = ??? // decode the type-vocabulary tree
+  // Step 2 (PLAN, the interpretation path) decodes the type-vocabulary
+  // tree; until then a referenced def is unreadable — a gap, not a throw.
+  def run(meaning: Meaning): Either[BadDefinition, Type] =
+    Left(BadDefinition("type decode not yet implemented"))
   def compiled(ref: ExternalNodeReference) = ???
 }

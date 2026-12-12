@@ -1,13 +1,15 @@
 package opelan.foundation.langdef
 
 import opelan.foundation.document._
+import opelan.foundation.document.store.Store
 import opelan.foundation.document.typed._
 import opelan.foundation.grammar._
+import opelan.foundation.interpreter.Referent
 import opelan.foundation.langdef.doc._
 import opelan.foundation.langdef.syntax._
 import opelan.foundation.means.RuleSet
 import opelan.foundation.means.engine.{
-  compileRules, evalView, lexiconSignature, printViewWith,
+  compileRules, lexiconSignature, printViewWith,
   rephraseRuleSet, leafView, withLiterals}
 import opelan.foundation.langdef.view.{defSummary, defView}
 import opelan.foundation.language.{
@@ -30,7 +32,12 @@ class DefLanguage(
     val languageDef: LanguageDef,
     impls: Impls,
     resolve: ExternalNodeReference => Option[Language] = (_ => None),
-    interpretDef: LanguageDef => Option[Language] = (_ => None))
+    interpretDef: LanguageDef => Option[Language] = (_ => None),
+    // Interpretation-runtime context for the eval dual-run (PLAN, the
+    // interpretation path): the store refs resolve through, plus the
+    // seeded natives per document url standing in for def decode.
+    store: Store = Store.empty,
+    nativeSeeds: Map[String, Map[Int, Referent]] = Map.empty)
     extends Language {
 
   def typeRef = languageDef.typeRef
@@ -178,8 +185,8 @@ class DefLanguage(
               termName)(doc, id))
         case "eval" if expressionDialect => contentId(doc)
           .toRight(noContent).map(id =>
-            evalView(reading.semantics, reading.terms, termName)(
-              doc, id))
+            dualEvalView(reading, termName, store, nativeSeeds)(
+              doc, id, docUrl))
         // An unlisted builtin is still renderable by its own name —
         // `print` renders a language's text surface (docText) without
         // claiming a slot in the view menu.

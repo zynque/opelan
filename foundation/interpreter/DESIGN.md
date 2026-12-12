@@ -11,12 +11,14 @@ lives in [`../native`](../native/DESIGN.md).
 `interpret(ref, perspective, cache)` folds a document bottom-up into
 meanings: a leaf means itself; a node's meaning is the meaning of the
 def its data ref resolves to, applied to the folded children.
-`dereferenceExternal`/`dereferenceInternal` resolve refs —
-`Import`-chasing imports entries, seeded `referents` checked before
-document nodes — into a `Referent`: `Definition` (a `Type` decoded
-from a document — pending `typePerspective.run`), `Native` (seeded
-bound code), or `Gap`. Gaps produce gap-marked meanings, never
-throws — *Never broken* at the tree level.
+`dereferenceExternal`/`dereferenceInternal` resolve refs — chasing
+imports-section entries (`Import` nodes, and the plain
+`ExternalNodeRef` leaves they still are until step 2's `Import` arm),
+seeded `referents` checked before document nodes — into a `Referent`:
+`Definition` (a `Type` decoded from a document — pending
+`typePerspective.run`), `Native` (seeded bound code), or `Gap`. Gaps
+produce gap-marked meanings, never throws — *Never broken* at the
+tree level.
 
 ## Meanings (`Meaning.scala`)
 
@@ -57,3 +59,8 @@ permanent — append-only, never reordered or reused; machine-owned
 defs 0-9, seeded vocabulary 10+. `RuntimeCache` wraps the `Store`
 with per-document `RuntimeDocumentCache`s — `referents` (the seeded
 defs included) and meanings memoized per (node, perspective).
+`putWorking` registers a live, unversioned document under
+`workingVersion` (-1) — replacing the entry wholesale is the
+eviction until per-edit narrowing lands. `nativeSeeds` pre-populates
+a document cache's referents by url — the step-1 shim that resolves
+a dialect doc's construct anchors to natives without def decode.

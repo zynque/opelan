@@ -13,7 +13,8 @@ class ExprSuite extends munit.FunSuite {
 
   // The language the seed document reads back — decodedExprDef
   // interpreted, exactly what a stored lang: expression resolves to.
-  private val lang = languageFromDef(decodedExprDef)
+  // `seeded` gives its interpretation runtime the expr lang document.
+  private lazy val lang = languageFromDef(decodedExprDef, seeded)
   private val seeded =
     Store.empty.put(exprTypeRef.documentUrl, exprDoc)._1
   private def langFor(d: Document[NodeData]) = languageForDoc(d, seeded)
@@ -93,7 +94,7 @@ class ExprSuite extends munit.FunSuite {
     assert(languageForDoc(doc, seeded).isDefined)
     assertEquals(
       lang.render("eval", doc).map(ViewTree.flatten),
-      Right("4"))
+      Right("4\ninterpret: 4"))
     assertEquals(
       lang.render("print", doc).map(ViewTree.flatten),
       Right("1 + 2 - (3 - 4)"))
@@ -102,7 +103,8 @@ class ExprSuite extends munit.FunSuite {
   test("rendered views keep gaps as gap nodes") {
     val doc = applyDocText(exprSampleDoc, langFor, "1 + abc").toOption.get
     assertEquals(
-      gaps(lang.render("eval", doc).toOption.get), List("abc"))
+      gaps(lang.render("eval", doc).toOption.get),
+      List("abc", "interpret: abc"))
     assertEquals(
       gaps(lang.render("print", doc).toOption.get), List("abc"))
   }
@@ -112,13 +114,18 @@ class ExprSuite extends munit.FunSuite {
     val cid = contentId(doc).get
     assertEquals(
       lang.render("eval", doc),
-      Right(ViewTree.from(cid, ViewTree.txt("4"))))
+      Right(ViewTree.block(
+        ViewTree.from(cid, ViewTree.txt("4")),
+        ViewTree.from(cid, ViewTree.txt("interpret: 4")))))
     // A gap blocking eval points at the node holding it.
     val gappy = applyDocText(exprSampleDoc, langFor, "1 + abc").toOption.get
     val gapId = gappy.nodes.indexWhere(_.data == NodeData.GapData("abc"))
+    val gcid = contentId(gappy).get
     assertEquals(
       lang.render("eval", gappy),
-      Right(ViewTree.from(gapId, ViewTree.gap("abc"))))
+      Right(ViewTree.block(
+        ViewTree.from(gapId, ViewTree.gap("abc")),
+        ViewTree.from(gcid, ViewTree.gap("interpret: abc")))))
   }
 
   test("the derived print view prints text the rules read back") {

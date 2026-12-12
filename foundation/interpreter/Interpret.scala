@@ -3,6 +3,7 @@ package opelan.foundation.interpreter
 import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData
 import opelan.foundation.document.ExternalNodeReference
+import opelan.foundation.document.typed.isImportEntry
 
 // Hand-written conception of core concepts
 // integration into the larger project is in progress
@@ -80,14 +81,22 @@ def dereferenceInternal(targetNodeId: Int,
   def dereference(): Referent = {
     val ref = ExternalNodeReference(documentCache.documentUrl, documentCache.documentVersionId, targetNodeId)
 
-    documentCache.document.getNode(targetNodeId) match {
+    if (visiting.contains(ref)) Referent.Gap(InterpretationGap.CyclicReference(ref))
+    else documentCache.document.getNode(targetNodeId) match {
       case None => Referent.Gap(InterpretationGap.MissingNode(ref))
       case Some(node) =>
         node.data match {
           case NodeData.Import(targetRef) =>
-            dereferenceExternal(targetRef, visiting, cache)
+            dereferenceExternal(targetRef, visiting + ref, cache)
+          // An imports-section entry is an alias leaf — dereference
+          // through it to the node it names. Entries still carry plain
+          // ExternalNodeRef until step 2 gives internalizeRefs the
+          // Import arm (PLAN); the position check stands in for it.
+          case NodeData.ExternalNodeRef(targetRef)
+              if isImportEntry(documentCache.document, targetNodeId) =>
+            dereferenceExternal(targetRef, visiting + ref, cache)
           case NodeData.InternalNodeRef(_) | NodeData.ExternalNodeRef(_) =>
-            interpretNodeAsType(ref, visiting, cache)
+            interpretNodeAsType(ref, visiting + ref, cache)
           case _ => Referent.Gap(InterpretationGap.ExpectedDefinition(ref))
         }
     }
