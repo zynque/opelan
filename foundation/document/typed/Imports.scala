@@ -13,16 +13,14 @@ import opelan.foundation.document._
 // import section of their own, so they carry external refs inline;
 // internalizeRefs moves them into the destination's imports on insert.
 
-// (entry id, imported ref) for each import entry. Entries written
-// before the Use kind carry Ref(Apply, External) — read both.
+// (entry id, imported ref) for each import entry. Entries are
+// Ref(Use, External) leaves; pre-Use documents carry the same
+// structure with an apply mark — read both.
 def importEntries(doc: Document[NodeData]): List[(Int, ExternalNodeReference)] =
   importsId(doc).toList.flatMap(doc.childrenOf).flatMap(id =>
     doc.getNode(id).map(_.data).collect {
       case NodeData.Ref(_, NodeData.RefTarget.External(r)) => id -> r
     })
-
-def isImportEntry(doc: Document[NodeData], id: Int): Boolean =
-  importEntries(doc).exists(_._1 == id)
 
 // The external node a node's data names: an inline Apply/Use external
 // ref, or an internal ref to an import entry (one hop — the entry

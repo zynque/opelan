@@ -3,7 +3,6 @@ package opelan.foundation.interpreter
 import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData
 import opelan.foundation.document.ExternalNodeReference
-import opelan.foundation.document.typed.isImportEntry
 
 // Hand-written conception of core concepts
 // integration into the larger project is in progress
@@ -110,12 +109,6 @@ def dereferenceInternal(targetNodeId: Int,
             dereferenceInternal(target, visiting + ref, documentCache, cache)
           case NodeData.Ref(NodeData.RefKind.Use,
               NodeData.RefTarget.External(targetRef)) =>
-            dereferenceExternal(targetRef, visiting + ref, cache)
-          // An imports-section entry written before the Use kind —
-          // still an apply-marked external leaf; the position check
-          // stands in until adoption marks them.
-          case NodeData.Ref(_, NodeData.RefTarget.External(targetRef))
-              if isImportEntry(documentCache.document, targetNodeId) =>
             dereferenceExternal(targetRef, visiting + ref, cache)
           // A bind-headed node stands for its target — an operand IS
           // its bound piece, a term use IS its declaration.

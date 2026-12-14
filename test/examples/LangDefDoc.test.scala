@@ -433,7 +433,7 @@ class LangDefDocSuite extends FunSuite {
 
   private def ruleNodeIds(doc: Document[NodeData]): List[Int] =
     doc.nodes.indices.filter(id =>
-      !isImportEntry(doc, id) &&
+      !importEntries(doc).exists(_._1 == id) &&
         metaConsOf(doc, id).contains("definition")).toList
 
   test("a definition node missing its pattern decodes as a gap rule") {
@@ -469,7 +469,7 @@ class LangDefDocSuite extends FunSuite {
     // registry, not through a stored vocabulary entry.
     val doc = langDefDoc(decodedExprDef)
     val ruleIds = doc.nodes.indices.filter(id =>
-      !isImportEntry(doc, id) &&
+      !importEntries(doc).exists(_._1 == id) &&
       externalRefOf(doc, id).contains(metaRef("definition").get))
     assert(ruleIds.nonEmpty)
     assert(ruleIds.forall(id => metaConsOf(doc, id).contains("definition")))

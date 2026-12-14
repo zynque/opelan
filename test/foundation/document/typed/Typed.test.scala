@@ -38,8 +38,8 @@ class TypedSuite extends munit.FunSuite {
     val cid = contentId(doc).get
     assertEquals(doc.getNode(cid).map(_.data), Some(NodeData.applyRef(entry)))
     assertEquals(externalRefOf(doc, cid), Some(plus))
-    assert(isImportEntry(doc, entry))
-    assert(!isImportEntry(doc, cid))
+    assert(importEntries(doc).exists(_._1 == entry))
+    assert(!importEntries(doc).exists(_._1 == cid))
   }
 
   test("extractExternalized inlines imports again") {
