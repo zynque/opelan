@@ -87,7 +87,12 @@ case class InputGrammar(
     text.split("\\s+").exists(w =>
       impls.refName.exists(_(w)) ||
       resolve(ref).exists(l => l.parse(w).exists(t =>
-        t.children.isEmpty && t.data.isInstanceOf[NodeData.InternalNodeRef])))
+        t.children.isEmpty && isInternalRef(t.data))))
+
+  private def isInternalRef(d: NodeData): Boolean = d match {
+    case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => true
+    case _                                             => false
+  }
 
   private def isGapLeaf(t: DetachedNode[NodeData]): Boolean =
     t.children.isEmpty && t.data.isInstanceOf[NodeData.GapData]

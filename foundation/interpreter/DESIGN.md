@@ -12,8 +12,8 @@ lives in [`../native`](../native/DESIGN.md).
 meanings: a leaf means itself; a node's meaning is the meaning of the
 def its data ref resolves to, applied to the folded children.
 `dereferenceExternal`/`dereferenceInternal` resolve refs — chasing
-imports-section entries (`Import` nodes, and the plain
-`ExternalNodeRef` leaves they still are until step 2's `Import` arm),
+`Ref(Use, ...)` entries (imports-section entries resolve through to
+their target),
 seeded `referents` checked before document nodes — into a `Referent`:
 `Definition` (a `Type` decoded from a document — pending
 `typePerspective.run`), `Native` (seeded bound code), or `Gap`. Gaps

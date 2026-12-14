@@ -21,7 +21,7 @@ def setAutoUpdate(
     case None if on =>
       insertNode(
         DetachedNode(
-          NodeData.ExternalNodeRef(metaRef("setting").get),
+          NodeData.applyRef(metaRef("setting").get),
           List(
             DetachedNode.leaf(NodeData.StringData("auto-update")),
             DetachedNode.leaf(NodeData.StringData("true")))),

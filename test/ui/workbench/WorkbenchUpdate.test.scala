@@ -285,7 +285,7 @@ class WorkbenchUpdateSuite extends munit.FunSuite {
 
   test("saving a dependency cascades pin bumps through opted-in dependents") {
     def pinned(url: String): Document[NodeData] =
-      buildDocument(DetachedNode.leaf(NodeData.ExternalNodeRef(
+      buildDocument(DetachedNode.leaf(NodeData.applyRef(
         ExternalNodeReference(url, 0, 0))))
     def flagged(url: String): Document[NodeData] =
       opelan.foundation.langdef.setAutoUpdate(pinned(url), true).toOption.get

@@ -92,6 +92,6 @@ class DeriveVocabularySuite extends FunSuite {
     assert(terms(lexicalRefs("number")).check(NodeData.IntData(3)))
     assert(terms(lexicalRefs("number")).check(NodeData.FloatData(1.5)))
     assert(!terms(lexicalRefs("number"))
-      .check(NodeData.InternalNodeRef(1)))
+      .check(NodeData.applyRef(1)))
   }
 }

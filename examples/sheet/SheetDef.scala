@@ -68,4 +68,4 @@ lazy val sheetTerms: Map[String, ExternalNodeReference] = termRefs(sheetDef)
 
 // Node data applying a construct, inline — a document imports it when
 // the tree is inserted (see makeTyped / internalizeRefs).
-def sheetTag(term: String): NodeData = NodeData.ExternalNodeRef(sheetTerms(term))
+def sheetTag(term: String): NodeData = NodeData.applyRef(sheetTerms(term))

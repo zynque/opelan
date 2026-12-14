@@ -66,7 +66,7 @@ private def meaningSyntax(
     val pieceIds = pieceIdsFor(doc, ruleId)
     val names = namesByData(set, tag)
     val tags = termRefs(defined).view
-      .mapValues(NodeData.ExternalNodeRef(_)).toMap
+      .mapValues(NodeData.applyRef(_)).toMap
     TextSyntax(
       Grammar(
         phrase(compileRules(set,

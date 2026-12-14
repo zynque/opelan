@@ -75,6 +75,6 @@ class DefDocTextSuite extends FunSuite {
     assert(uses.nonEmpty)
     assert(uses.exists(u => updated.childrenOf(u).exists(k =>
       updated.getNode(k).map(_.data)
-        .exists(_.isInstanceOf[NodeData.InternalNodeRef]))))
+        .exists(_ match { case NodeData.Ref(NodeData.RefKind.Bind, _) => true; case _ => false }))))
   }
 }

@@ -40,8 +40,8 @@ class DefLanguageSuite extends FunSuite {
   }
 
   private def typed(content: DetachedNode[NodeData]) =
-    makeTyped(hand.typeRef, NodeData.ExternalNodeRef(docTitleRef),
-      NodeData.ExternalNodeRef(docImportsRef),
+    makeTyped(hand.typeRef, NodeData.applyRef(docTitleRef),
+      NodeData.applyRef(docImportsRef),
       NodeData.StringData("t"), content)
 
   test("print and eval views agree on parsed content") {
@@ -59,8 +59,8 @@ class DefLanguageSuite extends FunSuite {
   }
 
   test("edge cases: unknown view, no content, no input grammar") {
-    val empty = makeTyped(hand.typeRef, NodeData.ExternalNodeRef(docTitleRef),
-      NodeData.ExternalNodeRef(docImportsRef),
+    val empty = makeTyped(hand.typeRef, NodeData.applyRef(docTitleRef),
+      NodeData.applyRef(docImportsRef),
       NodeData.StringData("t"), DetachedNode.leaf(NodeData.IntData(0)))
     assertEquals(defed.render("nope", empty), hand.render("nope", empty))
     assert(defed.parseInput("1").isEmpty)

@@ -20,15 +20,20 @@ private[sheet] def valueOf(
   doc.getNode(cellId) match {
     case Some(node)
         if node.childIds.isEmpty &&
-           !node.data.isInstanceOf[NodeData.InternalNodeRef] =>
+           !isInternalRef(node.data) =>
       input(cellId, txt(cellText(doc, cellId)))
     case _ => evalCell(doc, cellId, currency, reading, nameOf)
   }
 
+private def isInternalRef(d: NodeData): Boolean = d match {
+  case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => true
+  case _                                             => false
+}
+
 // A computed value, evaluated by the derived evaluator over the
 // ref-resolved projection (`evalNode`, `resolveGridRefs`): a formula's
 // operators resolve to foundational definitions by reference, an
-// `InternalNodeRef` leaf evaluates the cell it names, and a blocked or
+// `Ref(Use, Internal)` leaf evaluates the cell it names, and a blocked or
 // cyclic ref renders as a gap tagged to the blocking node. With the
 // view's `currency` setting, every computed result shows as money
 // ("$8.10", "$8.00") — literal inputs stay plain.
@@ -63,7 +68,7 @@ def cellText(
       case NodeData.IntData(i)         => i.toString
       case NodeData.FloatData(f)       => valueText(NodeData.FloatData(f))
       case NodeData.GapData(t)         => s"?$t"
-      case NodeData.InternalNodeRef(n) => refText(doc, cellId, n)
+      case NodeData.Ref(_, NodeData.RefTarget.Internal(n)) => refText(doc, cellId, n)
       case other                       => NodeDataText.show(other)
     }
     case _ => nameRefs(doc, cellId,

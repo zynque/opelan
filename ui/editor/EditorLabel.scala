@@ -14,7 +14,7 @@ import opelan.ui.fp.Dsl._
 private[editor] def nodeLabel(
     m: EditorModel, id: Int, node: Node[NodeData]): View[EditorInput] =
   node.data match {
-    case _: NodeData.InternalNodeRef | _: NodeData.ExternalNodeRef if !m.rawLabels =>
+    case _: NodeData.Ref if !m.rawLabels =>
       refName(m.store, m.doc, id, ambientName)
         .map(refLabel(_, node, m.doc, id)).getOrElse(dataLabel(node))
     case _ => dataLabel(node)
@@ -34,12 +34,12 @@ private def refLabel(name: String, node: Node[NodeData],
       // external (inline or via an `&` import entry), else the stored
       // internal ref.
       text(externalRefOf(doc, id)
-        .map(r => DocumentEditor.displayData(NodeData.ExternalNodeRef(r)))
+        .map(r => DocumentEditor.displayData(NodeData.applyRef(r)))
         .getOrElse(DocumentEditor.displayData(node.data)))))
 
 private def dataLabel(node: Node[NodeData]): View[EditorInput] = {
   val css = node.data match {
-    case _: NodeData.InternalNodeRef | _: NodeData.ExternalNodeRef => "color: #c586c0;"
+    case _: NodeData.Ref => "color: #c586c0;"
     case _: NodeData.GapData => "color: #e5c07b; background: rgba(229,192,123,0.14);"
     case _ => ""
   }

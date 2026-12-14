@@ -51,8 +51,9 @@ private def commitAt(
       // back into inline refs — the form parser output compares to.
       def externalData(id: Int): Option[NodeData] =
         document.getNode(id).map(_.data).map {
-          case NodeData.InternalNodeRef(e) if entries.contains(e) =>
-            NodeData.ExternalNodeRef(entries(e))
+          case NodeData.Ref(kind, NodeData.RefTarget.Internal(e))
+              if entries.contains(e) =>
+            NodeData.Ref(kind, NodeData.RefTarget.External(entries(e)))
           case d => d
         }
 

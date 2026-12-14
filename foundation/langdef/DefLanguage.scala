@@ -89,7 +89,7 @@ class DefLanguage(
   // declared term wins over a placeholder or foundation name.
   private lazy val termTags: Map[String, NodeData] =
     (ambientRefs ++ termRefs(languageDef))
-      .view.mapValues(NodeData.ExternalNodeRef(_)).toMap
+      .view.mapValues(NodeData.applyRef(_)).toMap
 
   // A ref into another definition document resolves to that
   // definition — naming non-ambient refs at decode and binding their

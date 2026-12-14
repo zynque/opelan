@@ -79,11 +79,11 @@ def outdent(m: EditorModel): Update[EditorModel, EditorOutput, EditorInput] =
 // emitted as an output.
 def followRef(m: EditorModel): Update[EditorModel, EditorOutput, EditorInput] =
   m.doc.getNode(m.targetId).map(_.data) match {
-    case Some(NodeData.InternalNodeRef(id)) if m.doc.getNode(id).isDefined =>
+    case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(id))) if m.doc.getNode(id).isDefined =>
       Update(m.copy(selectedId = Some(id)), Vector(Status(s"Followed ref to #$id")))
-    case Some(NodeData.InternalNodeRef(id)) =>
+    case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(id))) =>
       status(m, s"Internal ref target #$id does not exist")
-    case Some(NodeData.ExternalNodeRef(ref)) =>
+    case Some(NodeData.Ref(_, NodeData.RefTarget.External(ref))) =>
       Update(m, Vector(FollowRef(ref)))
     case _ => status(m, "Selected node is not a reference")
   }

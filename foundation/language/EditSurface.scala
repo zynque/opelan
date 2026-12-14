@@ -41,8 +41,7 @@ def grammarMarks(g: Grammar)(text: String): List[LineMark] = {
 private def leafMark(d: NodeData): String = d match {
   case NodeData.IntData(_) | NodeData.FloatData(_) => "cm-number"
   case NodeData.StringData(_) => "cm-string"
-  case NodeData.InternalNodeRef(_) | NodeData.ExternalNodeRef(_) |
-       NodeData.SourceRef(_) => "cm-ref"
+  case NodeData.Ref(_, _) | NodeData.SourceRef(_) => "cm-ref"
   case _ => "cm-unmatched"
 }
 

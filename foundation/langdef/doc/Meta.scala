@@ -44,12 +44,13 @@ def docImportsRef: ExternalNodeReference = metaRef("imports").get
 private[langdef] def pending(name: String): NodeData = {
   val i = metaTerms.indexWhere(_.name == name)
   require(i >= 0, s"unknown meta construct: $name")
-  NodeData.InternalNodeRef(-(i + 1))
+  NodeData.applyRef(-(i + 1))
 }
 
 private[langdef] def pendingName(d: NodeData): Option[String] = d match {
-  case NodeData.InternalNodeRef(n) if n < 0 => metaTerms.lift(-n - 1).map(_.name)
-  case _                                    => None
+  case NodeData.Ref(_, NodeData.RefTarget.Internal(n)) if n < 0 =>
+    metaTerms.lift(-n - 1).map(_.name)
+  case _ => None
 }
 
 private[langdef] def resolvePending(

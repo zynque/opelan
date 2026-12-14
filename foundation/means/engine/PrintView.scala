@@ -24,10 +24,10 @@ def printViewWith(
   import index._
 
   // A node's construct tag, resolved: committed documents internalize
-  // refs, so the tag a rule built by ExternalNodeRef arrives as an
-  // InternalNodeRef into the imports — externalRefOf reads through.
+  // refs, so the tag a rule built as an external apply-ref arrives as
+  // an internal one into the imports — externalRefOf reads through.
   def resolved(id: Int): NodeData =
-    externalRefOf(doc, id).map(NodeData.ExternalNodeRef(_))
+    externalRefOf(doc, id).map(NodeData.applyRef(_))
       .getOrElse(doc.getNode(id).map(_.data)
         .getOrElse(NodeData.GapData("")))
 

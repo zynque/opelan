@@ -14,7 +14,7 @@ def init: TypedDocModel = TypedDoc.init
 // leaves as their data.
 def shapeOf(d: Document[NodeData], id: Int): DetachedNode[NodeData] =
   DetachedNode(
-    externalRefOf(d, id).map(NodeData.ExternalNodeRef(_))
+    externalRefOf(d, id).map(NodeData.applyRef(_))
       .getOrElse(d.getNode(id)
         .getOrElse(throw new NoSuchElementException(s"missing node $id"))
         .data),

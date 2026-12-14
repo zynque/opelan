@@ -83,14 +83,14 @@ private[langdef] def meaningTermNode(
   case "use" | "source" | "builtin" =>
     n(meta(m.tag), m.arguments.flatMap(Meaning.nameOf).map(name =>
       pieceIds.get(name)
-        .map(t => DetachedNode.leaf(NodeData.InternalNodeRef(t)))
+        .map(t => DetachedNode.leaf(NodeData.bindRef(t)))
         .getOrElse(sl(name)))*)
   // A literal's operands are value terms: a bare name binds a pattern
   // piece like a `use` operand does, anything else is a term subtree.
   case "literal" =>
     n(meta("literal"), m.arguments.map(a => Meaning.nameOf(a) match {
       case Some(name) => pieceIds.get(name)
-          .map(t => DetachedNode.leaf(NodeData.InternalNodeRef(t)))
+          .map(t => DetachedNode.leaf(NodeData.bindRef(t)))
           .getOrElse(sl(name))
       case None => meaningTermNode(a, url, pieceIds, meta)
     })*)
@@ -109,7 +109,7 @@ private[langdef] def meaningTermNode(
 private def constructData(
     m: Meaning, tag: String, url: String): NodeData =
   m.reference match {
-    case Some(r) if r.documentUrl != url => NodeData.ExternalNodeRef(r)
+    case Some(r) if r.documentUrl != url => NodeData.applyRef(r)
     case _                             => NodeData.StringData(tag)
   }
 
@@ -120,5 +120,5 @@ private def detachedOf(t: ParseTree): DetachedNode[NodeData] =
 // not a pending marker, so a subtree produced outside a def-doc build
 // (an input commit) still names its constructs.
 private[langdef] def externalMeta(name: String): NodeData =
-  metaRef(name).map(NodeData.ExternalNodeRef(_))
+  metaRef(name).map(NodeData.applyRef(_))
     .getOrElse(NodeData.GapData(name))

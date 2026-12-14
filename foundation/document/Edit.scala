@@ -107,7 +107,7 @@ def reachableIds[A](document: Document[A]): Set[Int] =
 // compacted document plus a map from old node ids to new ids.
 //
 // NOTE: this rewrites node ids and does not touch node data — remap
-// InternalNodeRef values in node data with the returned map
+// Ref internal targets in node data with the returned map
 // (see NodeData.remapInternalRefs and Document.mapData). Treat compaction
 // as a lineage boundary for history/diffing purposes.
 def compact[A](document: Document[A]): (Document[A], Map[Int, Int]) = {

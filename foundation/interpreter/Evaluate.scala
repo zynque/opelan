@@ -18,9 +18,9 @@ def evaluateMeaning(meaning: Meaning,
   // TODO: eval args/children only on demand with lazy-env/thunks
   // TODO: need to guard against cycles in evaluation
   meaning.data match {
-    case NodeData.ExternalNodeRef(`useDefRef`) => getArgumentAtIndex(meaning, arguments)
-    case NodeData.ExternalNodeRef(`quoteDefRef`) => getSingularChild(meaning)
-    case NodeData.ExternalNodeRef(ref) => evaluateReferent(ref, meaning, arguments, perspective, visiting, cache)
+    case NodeData.Ref(_, NodeData.RefTarget.External(`useDefRef`)) => getArgumentAtIndex(meaning, arguments)
+    case NodeData.Ref(_, NodeData.RefTarget.External(`quoteDefRef`)) => getSingularChild(meaning)
+    case NodeData.Ref(_, NodeData.RefTarget.External(ref)) => evaluateReferent(ref, meaning, arguments, perspective, visiting, cache)
     case _ => meaning
   }
 }

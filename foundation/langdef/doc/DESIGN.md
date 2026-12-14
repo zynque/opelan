@@ -45,5 +45,5 @@ The `lang:` document format for a `LanguageDef`/rule set
   meta construct by identity without a stored entry.
 
 *Everything by reference* is the convention the format embodies —
-constructs are `InternalNodeRef`s to import entries, never names:
+constructs are `Ref(Apply, Internal)`s to import entries, never names:
 [`../../document/typed/DESIGN.md`](../../document/typed/DESIGN.md).

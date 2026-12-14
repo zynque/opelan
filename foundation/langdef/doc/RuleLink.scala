@@ -28,7 +28,7 @@ def linkRuleUses(
           doc.getNode(leafId).map(_.data) match {
             case Some(NodeData.StringData(name)) =>
               pieces.get(name).flatMap(t =>
-                updateNodeData(leafId, NodeData.InternalNodeRef(t), d2)
+                updateNodeData(leafId, NodeData.bindRef(t), d2)
                   .toOption).getOrElse(d2)
             case _ => d2
           }
@@ -98,10 +98,10 @@ private[langdef] def deriveTermIds(
   ids
 }
 
-// Point each term use at its declaration. Every meaning position
-// after the first occurrence of a name becomes InternalNodeRef to the
-// declaration (a rename heals every use); the first keeps its name —
-// it IS the declaration.
+// Point each term use at its declaration — a Bind to the declaring
+// node (a rename heals every use); the first occurrence keeps its
+// name — it IS the declaration. An imported name's use is an apply-ref
+// to the imported definition instead, like any applied construct.
 private[langdef] def linkTerms(
     doc: Document[NodeData], root: Int,
     ids: Map[String, Int],
@@ -128,8 +128,8 @@ private[langdef] def linkTerms(
   uses.foldLeft(doc) { (d, id) =>
     doc.getNode(id).map(_.data) match {
       case Some(NodeData.StringData(name)) =>
-        imports.get(name).map(r => NodeData.ExternalNodeRef(r))
-          .orElse(ids.get(name).map(t => NodeData.InternalNodeRef(t)))
+        imports.get(name).map(r => NodeData.applyRef(r))
+          .orElse(ids.get(name).map(t => NodeData.bindRef(t)))
           .flatMap(data => updateNodeData(id, data, d).toOption)
           .getOrElse(d)
       case _ => d

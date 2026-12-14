@@ -24,7 +24,7 @@ demonstration dialect. It has int and float
 literals (integer arithmetic stays integral, division and floats are
 decimal, and displayed values drop float noise — `valueText`'s
 rule); `+`, `-`, `*`, `/` with precedence-aware printing; `ref:N`
-references stored as `InternalNodeRef` (so "go to definition" is the
+references stored as `Ref(Apply, Internal)` (so "go to definition" is the
 ordinary ref jump); and grouping by tree structure. Its `edit`,
 `print`, and `eval` views derive from the def's rules —
 `printViewWith` and `evalView` (`foundation/means/engine` — deprecated;
@@ -78,7 +78,7 @@ document fully reflects the semantics: a cell ref is a `ref` construct
 holding its fields — `ref > column("B"), row(3)` — resolved
 positionally against the live grid at read time, never a baked-in
 node id: `resolveGridRefs` (`GridExpr`) projects the document for the
-views, rewriting each `ref` node — id kept — into the `InternalNodeRef`
+views, rewriting each `ref` node — id kept — into the `Ref(Use, Internal)`
 leaf naming the cell it resolves to, so the derived evaluator follows
 it like any other reference; an out-of-grid name reads back as a gap.
 A typed name commits as a gap or label leaf — the
@@ -86,7 +86,7 @@ structure text can't carry — and `linkCellRefs`, the sheet's
 `commitLink`, materializes the `ref` subtree (`Language.linkCommitted`
 runs on input commits as it does on text-surface ones). Refs print
 back as the position they name; `ref:N` remains as a raw
-`InternalNodeRef` escape hatch, displayed by position too (`CellRef`).
+`Ref` escape hatch, displayed by position too (`CellRef`).
 The `sheet` view
 renders the computed grid; `formulas` renders each cell's expression
 instead of its value. Cells parse with the expression dialect's

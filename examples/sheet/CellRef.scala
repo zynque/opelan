@@ -19,7 +19,7 @@ import opelan.foundation.document.Detached._
 // from Language.linkCommitted) — materializes the `ref` subtree.
 
 private val CellName = "([A-Za-z]+)(\\d+)".r
-private val RefText = "ref:(\\d+)".r
+private val RefText = "(ref|use|link):(\\d+)".r
 
 // Whether text is a whole cell name ("D5", case-insensitive).
 def isCellRefName(text: String): Boolean = cellRefPosition(text).isDefined
@@ -74,18 +74,18 @@ def cellName(doc: Document[NodeData], sheetId: Int, id: Int): Option[String] =
       cellRefName(row, doc.childrenOf(rowId).indexOf(id))
   }
 
-// The surface text of an `InternalNodeRef` leaf seen from `cellId`
+// The surface text of an internal `Ref` leaf seen from `cellId`
 // (the `ref:N` escape form, kept beside cell refs): the target's cell
 // name within the enclosing sheet, `ref:N` outside the grid.
 def refText(doc: Document[NodeData], cellId: Int, target: Int): String =
   enclosingSheet(doc, cellId).flatMap(cellName(doc, _, target))
     .getOrElse(s"ref:$target")
 
-// `ref:N` spans in rendered formula text become the target's cell name —
-// positions are derived at render, so names track moved cells.
+// Internal-ref spans in rendered formula text become the target's cell
+// name — positions are derived at render, so names track moved cells.
 def nameRefs(
     doc: Document[NodeData], cellId: Int, text: String): String =
-  RefText.replaceAllIn(text, m => refText(doc, cellId, m.group(1).toInt))
+  RefText.replaceAllIn(text, m => refText(doc, cellId, m.group(2).toInt))
 
 // A committed subtree with each cell-name leaf — a gap or label the
 // parse left holding "D5" — materialized as the `ref` construct it

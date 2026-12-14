@@ -9,7 +9,7 @@ import opelan.foundation.document.typed._
 // column("B"), row(3)` — resolves positionally at read time against the
 // live grid, never baked into a node id. `resolveGridRefs` projects the
 // document: each `ref` node under `rootId` becomes an
-// `InternalNodeRef` leaf naming the cell it resolves to — keeping its
+// `Ref(Use, Internal)` leaf naming the cell it resolves to — keeping its
 // id, so provenance survives — or a gap leaf showing the name it
 // displayed when the target sits outside the grid. The projected document
 // is what the derived views evaluate and print: `evalNode` follows the
@@ -24,7 +24,7 @@ def resolveGridRefs(
     else {
       val content = refCellTarget(d, id) match {
         case Some(target) =>
-          DetachedNode.leaf(NodeData.InternalNodeRef(target))
+          DetachedNode.leaf(NodeData.useRef(target))
         case None =>
           DetachedNode.leaf(NodeData.GapData(refNodeName(d, id)
             .getOrElse(d.getNode(id).map(n => dataText(n.data))

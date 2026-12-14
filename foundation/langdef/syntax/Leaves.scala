@@ -28,7 +28,7 @@ def leafParser(theLeaf: LeafDef): Parser =
 
 // Whether a bound tree satisfies a leaf production — the `where`
 // enforcement on bound operands: `number` accepts IntData and
-// FloatData, `ref` an InternalNodeRef, and so on. A bound gap
+// FloatData, `ref` an internal apply-ref, and so on. A bound gap
 // violates every production but `gap` itself.
 def leafAccepts(theLeaf: LeafDef): NodeData => Boolean =
   data => theLeaf.productions.exists { case (_, leaf) =>
@@ -38,7 +38,8 @@ private def dataMatches(leaf: LeafKind, data: NodeData): Boolean =
   (leaf, data) match {
     case (LeafKind.IntLit, NodeData.IntData(_))           => true
     case (LeafKind.FloatLit, NodeData.FloatData(_))       => true
-    case (_: LeafKind.RefLit, _: NodeData.InternalNodeRef) => true
+    case (_: LeafKind.RefLit,
+          NodeData.Ref(_, NodeData.RefTarget.Internal(_))) => true
     case (LeafKind.GapLeaf, _: NodeData.GapData)         => true
     case (LeafKind.Text, NodeData.StringData(_))          => true
     case _                                                => false
@@ -77,7 +78,7 @@ private val gapLeaf = LeafDef(List("gap" -> LeafKind.GapLeaf))
 // standardLexicon (StandardLexicon.scala). `number` accepts float
 // then int — alternatives try in order; `whole number`/`int`/`float`/
 // `literal` are narrowing names (`where a, b: int`); `ref` binds the
-// foundation's `ref:N` leaf — an InternalNodeRef's text form.
+// foundation's `ref:N` leaf — an internal apply-ref.s text form.
 private val numberLeaf = LeafDef(List(
   "float" -> LeafKind.FloatLit, "int" -> LeafKind.IntLit))
 private val intLeaf   = LeafDef(List("int"   -> LeafKind.IntLit))
@@ -93,7 +94,7 @@ private def leafTerm(theLeaf: LeafDef): LexicalTerm =
 // foundation machinery, not language content — a language may opt out
 // later, for now none can). `value` is a check-only constraint on a
 // bound tree that reads no token of its own: "a real value of the
-// language" — a bound cell ref (InternalNodeRef) or provenance ref
+// language" — a bound cell ref (an internal ref) or provenance ref
 // (SourceRef) is a workbench leaf, not a value; a bound gap
 // satisfies provisionally — its value is unknown, not wrong (Never
 // Broken).
@@ -102,7 +103,8 @@ val standardTerms: Map[ExternalNodeReference, LexicalTerm] =
     lexicalRefs("gap") -> LexicalTerm(
       Some(leafParser(gapLeaf)), leafAccepts(gapLeaf), operand = true),
     lexicalRefs("value") -> LexicalTerm(None, {
-      case _: NodeData.InternalNodeRef | _: NodeData.SourceRef => false
+      case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) |
+           _: NodeData.SourceRef => false
       case _                                                  => true
     }),
     lexicalRefs("number")       -> leafTerm(numberLeaf),
@@ -124,7 +126,7 @@ private[langdef] def leafData(leaf: LeafKind, t: Token): NodeData =
         .getOrElse(NodeData.GapData(t.text))
     case LeafKind.RefLit(prefix) =>
       t.text.drop(prefix.length).toIntOption
-        .map(NodeData.InternalNodeRef(_))
+        .map(NodeData.applyRef(_))
         .getOrElse(NodeData.GapData(t.text))
     case LeafKind.GapLeaf => NodeData.GapData(t.text)
     case LeafKind.Text     => NodeData.StringData(t.text)

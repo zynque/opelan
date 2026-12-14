@@ -41,6 +41,6 @@ def refName(store: Store, doc: Document[NodeData], id: Int,
   externalRefOf(doc, id) match {
     case Some(r) => nameOfRef(store, r, ambient)
     case None => doc.getNode(id).map(_.data).collect {
-      case NodeData.InternalNodeRef(t) => t
+      case NodeData.Ref(_, NodeData.RefTarget.Internal(t)) => t
     }.flatMap(definitionName(doc, _))
   }

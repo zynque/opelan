@@ -67,7 +67,7 @@ def defDocLines(
         ("  " * depth + externalRefOf(doc, id)
           .map(r => lexicalTermOf(r)
             .map(n => NodeDataText.show(NodeData.StringData(n)))
-            .getOrElse(NodeDataText.show(NodeData.ExternalNodeRef(r))))
+            .getOrElse(NodeDataText.show(NodeData.applyRef(r))))
           .getOrElse(doc.getNode(id).map(n => NodeDataText.show(n.data))
             .getOrElse("?"))) ::
           doc.childrenOf(id).flatMap(lines(_, depth + 1))
@@ -80,11 +80,11 @@ def defDocLines(
 // production DocLanguage.syntax roots at.
 
 private[langdef] def dataOf(text: String): NodeData =
-  metaRef(text).map(NodeData.ExternalNodeRef(_))
+  metaRef(text).map(NodeData.applyRef(_))
     .getOrElse(NodeDataText.parse(text))
 
 private[langdef] def isMeta(data: NodeData, name: String): Boolean = data match {
-  case NodeData.ExternalNodeRef(r) => metaNameOf(r).contains(name)
+  case NodeData.Ref(_, NodeData.RefTarget.External(r)) => metaNameOf(r).contains(name)
   case _                           => false
 }
 

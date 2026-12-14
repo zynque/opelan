@@ -78,7 +78,7 @@ enum InputFallback { case Label, Gap }
 enum LeafKind {
   case IntLit                   // IntData(text.toInt)
   case FloatLit                 // FloatData(text.toDouble)
-  case RefLit(prefix: String)   // InternalNodeRef(text.drop(prefix).toInt)
+  case RefLit(prefix: String)   // Ref(Apply, Internal)(text.drop(prefix).toInt)
   case GapLeaf                    // GapData(text) — the gap keeps its source
   case Text                     // StringData(text)
 }

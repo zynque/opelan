@@ -27,8 +27,8 @@ class InterpretSuite extends munit.FunSuite {
   test("add of int literals via an internal ref to an import entry") {
     // post-order ids: 0 = i(1), 1 = i(2), 2 = the use, 3 = the import entry, 4 = root
     val doc = buildDocument(n(s("expr"),
-      n(NodeData.InternalNodeRef(3), il(1), il(2)),
-      DetachedNode.leaf(NodeData.Import(addDefRef))))
+      n(NodeData.applyRef(3), il(1), il(2)),
+      DetachedNode.leaf(NodeData.useRef(addDefRef))))
     assertEquals(evaluate(doc, 2), DetachedNode.leaf(NodeData.IntData(3): NodeData))
   }
 

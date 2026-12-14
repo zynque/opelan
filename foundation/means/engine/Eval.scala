@@ -103,7 +103,7 @@ private def nodeKeys(
     case None => (Nil, None)
   }
 
-// A node's value: a numeric leaf is itself; an `InternalNodeRef` leaf
+// A node's value: a numeric leaf is itself; an internal `Ref` leaf
 // evaluates the target's subtree (visiting catches ref cycles); a gap
 // blocks it, carrying its text and source id; a construct's ref names
 // its semantics — an authored rule wins (like authored operand rules
@@ -122,7 +122,7 @@ def evalNode(
       if (node.childIds.isEmpty) node.data match {
         case d @ (NodeData.IntData(_) | NodeData.FloatData(_)) =>
           Right(d)
-        case NodeData.InternalNodeRef(target) =>
+        case NodeData.Ref(_, NodeData.RefTarget.Internal(target)) =>
           if (visiting(target)) Left(("cycle", target))
           else evalNode(semantics, terms, doc, target, visiting + target, nameOf)
         case NodeData.GapData(text)   => Left((text, id))

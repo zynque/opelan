@@ -29,7 +29,7 @@ private def actualText(
     case Some(set) =>
       val krefs = termRefs(d)
       printWith(set,
-        k => krefs.get(k).map(NodeData.ExternalNodeRef(_))
+        k => krefs.get(k).map(NodeData.applyRef(_))
           .getOrElse(NodeData.GapData(k)),
         NodeDataText.show)(t)
     case None => NodeDataText.show(t.data)

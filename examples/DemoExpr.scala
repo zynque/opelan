@@ -14,8 +14,8 @@ import opelan.foundation.means.text.printPattern
 lazy val exprSampleDoc: Document[NodeData] =
   makeTyped(
     exprTypeRef,
-    NodeData.ExternalNodeRef(docTitleRef),
-    NodeData.ExternalNodeRef(docImportsRef),
+    NodeData.applyRef(docTitleRef),
+    NodeData.applyRef(docImportsRef),
     NodeData.StringData("Expression sample"),
     languageFromDef(decodedExprDef)
       .parse("1 + 2 - (3 - 4)")

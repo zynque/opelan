@@ -60,7 +60,7 @@ def applyMeaning(
   case "builtin" => gapNode(in, from, to)
   case construct if Meaning.isConstruct(meaning) =>
     ParseTree(
-      meaning.reference.map(NodeData.ExternalNodeRef(_)).getOrElse(tag(construct)),
+      meaning.reference.map(NodeData.applyRef(_)).getOrElse(tag(construct)),
       in.input.substring(from, to), from, to - from,
       meaning.arguments.map(a => argumentTree(a, bindings, pieces, in, to, tag))
         .map(rebased(_, from)))

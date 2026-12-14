@@ -55,8 +55,9 @@ case class TextProvenance(
     val entries = importEntries(doc).toMap
     def externalData(id: Int): Option[NodeData] =
       doc.getNode(id).map(_.data).map {
-        case NodeData.InternalNodeRef(e) if entries.contains(e) =>
-          NodeData.ExternalNodeRef(entries(e))
+        case NodeData.Ref(kind, NodeData.RefTarget.Internal(e))
+            if entries.contains(e) =>
+          NodeData.Ref(kind, NodeData.RefTarget.External(entries(e)))
         case data => data
       }
     val nodes = spannedNodes(spanned)

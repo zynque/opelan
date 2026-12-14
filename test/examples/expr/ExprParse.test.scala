@@ -21,7 +21,7 @@ class ExprParseSuite extends munit.FunSuite {
   private def lit(v: Int) = il(v)
   private def flit(f: Double) = fl(f)
   private def ref(id: Int): DetachedNode[NodeData] =
-    DetachedNode.leaf(NodeData.InternalNodeRef(id))
+    DetachedNode.leaf(NodeData.applyRef(id))
   private def gapExpr(t: String): DetachedNode[NodeData] =
     DetachedNode.leaf(NodeData.GapData(t))
   private def bin(tag: String, l: DetachedNode[NodeData],

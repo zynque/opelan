@@ -27,7 +27,7 @@ silently retarget a dependent (*Never broken* — the
 produces on a dependent is a *pending update*: any of its external refs
 — the type ref, an imports entry, a def's input-grammar ref — that pins
 behind the store's head. `pendingUpdates` finds them by scanning the
-document's reachable `ExternalNodeRef`s against the heads; accepting
+document's reachable external `Ref`s against the heads; accepting
 (`acceptUpdates`) rewrites the version pins as one ordinary edit, which appends a
 new version of the dependent and may in turn pend the layer above; since
 every use routes through the imports section, one bumped entry retargets

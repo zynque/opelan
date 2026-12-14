@@ -29,8 +29,8 @@ class ExprInterpretSuite extends munit.FunSuite {
 
   private def interpretText(text: String): Meaning =
     interpretDoc(makeTyped(exprTypeRef,
-      NodeData.ExternalNodeRef(docTitleRef),
-      NodeData.ExternalNodeRef(docImportsRef),
+      NodeData.applyRef(docTitleRef),
+      NodeData.applyRef(docImportsRef),
       NodeData.StringData("test"),
       lang.parse(text).getOrElse(fail(s"no parse: $text"))))
 

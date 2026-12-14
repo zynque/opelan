@@ -81,15 +81,16 @@ private def meaningFromDoc(
 }
 
 // A builtin's operand — a bound placeholder's name, plus the piece
-// node's ref when the doc's link pass wrote one.
+// node's ref when the doc's link pass wrote one (a Bind; legacy docs
+// carry apply-marked refs in the same position).
 private def operandFrom(
     doc: Document[NodeData], url: String,
     version: Int, id: Int): Meaning =
   doc.getNode(id).map(_.data) match {
-    case Some(NodeData.InternalNodeRef(t)) =>
+    case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(t))) =>
       Meaning(definitionName(doc, t).getOrElse(""),
         reference = Some(ExternalNodeReference(url, version, t)))
-    case Some(NodeData.ExternalNodeRef(r)) =>
+    case Some(NodeData.Ref(_, NodeData.RefTarget.External(r))) =>
       Meaning(definitionName(doc, r.nodeId).getOrElse(""),
         reference = Some(r))
     case Some(NodeData.StringData(s)) => Meaning.nameTerm(s)
@@ -101,7 +102,7 @@ private def kindRef(
     version: Int, termIds: Map[String, Int],
     id: Int): Option[ExternalNodeReference] =
   externalRefOf(doc, id).orElse(doc.getNode(id).map(_.data).flatMap {
-    case NodeData.InternalNodeRef(t) =>
+    case NodeData.Ref(_, NodeData.RefTarget.Internal(t)) =>
       Some(ExternalNodeReference(url, version, t))
     // A named construct node's ref is its declaration: the first
     // meaning-position node that carries the name.
@@ -159,7 +160,7 @@ private def constraintFrom(
             if (r.documentUrl == url) strOf(doc, r.nodeId) else None)
           .getOrElse(""), Some(r))
       case None => doc.getNode(cs.last).map(_.data) match {
-        case Some(NodeData.InternalNodeRef(t)) =>
+        case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(t))) =>
           (strOf(doc, t).getOrElse(""),
             Some(ExternalNodeReference(url, version, t)))
         case Some(NodeData.StringData(s)) => (s, lexicalRefs.get(s))

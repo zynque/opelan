@@ -15,7 +15,7 @@ import opelan.foundation.langdef.Impls
 // The literal tokens (`+`, `*`, …) derive from a def's own rules at
 // compile (LiteralLexicon.withLiterals), so this lexicon carries none
 // — only the leaves and the recovery run. `ref:` and `?` are
-// foundation machinery: `ref:N` is an InternalNodeRef's text form,
+// foundation machinery: `ref:N` is an internal apply-ref.s text form,
 // `?` the workbench gap. What a `where` term binds (number, ref, the
 // narrowing names) lives in standardTerms (Leaves.scala); the two
 // halves meet at their token-kind names.

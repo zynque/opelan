@@ -101,9 +101,9 @@ private[langdef] def termTagOf(d: LanguageDef): String => NodeData = {
   val refs = ambientRefs ++ termRefs(d)
   val url = d.typeRef.documentUrl
   name => refs.get(name).map(r =>
-    // A same-doc term links to its entry — an ExternalNodeRef would
+    // A same-doc term applies its entry — an external ref would
     // freeze the version the entry's decode re-pins.
-    if (r.documentUrl == url) NodeData.InternalNodeRef(r.nodeId)
-    else NodeData.ExternalNodeRef(r))
+    if (r.documentUrl == url) NodeData.applyRef(r.nodeId)
+    else NodeData.applyRef(r))
     .getOrElse(NodeData.GapData(name))
 }

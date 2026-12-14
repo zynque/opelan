@@ -119,7 +119,8 @@ private def sameTree(a: Option[ParseTree], b: Option[ParseTree]): Boolean =
   }
 
 private def sameData(a: NodeData, b: NodeData): Boolean = (a, b) match {
-  case (NodeData.ExternalNodeRef(r), NodeData.ExternalNodeRef(s)) =>
+  case (NodeData.Ref(_, NodeData.RefTarget.External(r)),
+        NodeData.Ref(_, NodeData.RefTarget.External(s))) =>
     sameNode(r, s)
   case _ => a == b
 }

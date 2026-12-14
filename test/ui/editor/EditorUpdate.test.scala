@@ -196,7 +196,7 @@ class EditorUpdateSuite extends munit.FunSuite {
     val m = init
     val ref = ExternalNodeReference("opelan:docs/x", 0, 1)
     val withRef = m.copy(
-      doc = buildDocument(DetachedNode(NodeData.ExternalNodeRef(ref))),
+      doc = buildDocument(DetachedNode(NodeData.applyRef(ref))),
       selectedId = Some(0))
     val u = editorUpdate(withRef, EditorInput.FollowRef)
     assertEquals(u.out, Vector(EditorOutput.FollowRef(ref)))

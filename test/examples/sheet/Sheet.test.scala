@@ -28,7 +28,7 @@ class SheetSuite extends munit.FunSuite {
     // The content root applies lang: sheet's `sheet` construct by ref,
     // through the imports section — no "sheet" string in the document.
     assertEquals(termOf(sheetTerms, doc, sheetId), Some(SheetTag))
-    assert(doc.getNode(sheetId).exists(_.data.isInstanceOf[NodeData.InternalNodeRef]))
+    assert(doc.getNode(sheetId).exists(_.data match { case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => true; case _ => false }))
     assert(!doc.nodes.exists(_.data == NodeData.StringData(SheetTag)))
     // Each construct is imported once: title, sheet, hrow, row, mul,
     // add, ref, column. (The imports construct itself stays a direct

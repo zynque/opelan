@@ -5,7 +5,7 @@ import scala.collection.mutable
 // The storage/sync format: the outline with each line prefixed by
 // its node id — `#17 "mul"`. Unlike Outline.render/parse (the human
 // text surface, which renumbers nodes on every parse), it preserves node
-// identity, which documents depend on: InternalNodeRefs (imports,
+// identity, which documents depend on: internal refs (imports,
 // construct uses, cell refs) name ids, and other documents' external
 // refs name `url@v#id`. A saved, reloaded, or synced document keeps
 // every id. Unreachable nodes aren't written; their ids come back as

@@ -65,7 +65,7 @@ private[langdef] def encodeDef(
   // (foundation primitives + placeholders).
   val doc3 = resolvePending(
     linkTerms(linked, cid, termIds, ambientRefs), name =>
-    metaRef(name).map(NodeData.ExternalNodeRef(_))
+    metaRef(name).map(NodeData.applyRef(_))
       .getOrElse(NodeData.GapData(name)))
   (internalizeStandard(doc3), termIds)
 }

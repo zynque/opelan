@@ -11,7 +11,7 @@ import opelan.foundation.view.ViewTree._
 def leafView(data: NodeData): DetachedNode[NodeData] = data match {
   case NodeData.IntData(v)         => il(v)
   case NodeData.FloatData(f)       => fl(f)
-  case NodeData.InternalNodeRef(t) => txt(s"ref:$t")
+  case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => txt(NodeDataText.show(data))
   case NodeData.GapData(t)         => gap(t)
   case other                       => gap(dataText(other))
 }
@@ -23,7 +23,7 @@ def leafView(data: NodeData): DetachedNode[NodeData] = data match {
 def leafText(data: NodeData): String = data match {
   case NodeData.IntData(v)         => v.toString
   case NodeData.FloatData(f)       => f.toString
-  case NodeData.InternalNodeRef(t) => s"ref:$t"
+  case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => NodeDataText.show(data)
   case NodeData.GapData(t)         => if (t.isEmpty) "?" else t
   case other                       => dataText(other)
 }

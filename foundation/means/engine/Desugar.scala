@@ -136,7 +136,7 @@ private def scrubbed(t: ParseTree): ParseTree =
   else t.copy(children = t.children.map(scrubbed))
 
 private def refOf(d: NodeData): Option[ExternalNodeReference] = d match {
-  case NodeData.ExternalNodeRef(r) => Some(r)
+  case NodeData.Ref(_, NodeData.RefTarget.External(r)) => Some(r)
   case _ => None
 }
 
@@ -148,7 +148,7 @@ def namesByData(
     set: RuleSet, tag: String => NodeData): Map[NodeData, String] =
   set.rules.flatMap { r =>
     constructs(r.meaning).map { m =>
-      m.reference.map(NodeData.ExternalNodeRef(_)).getOrElse(tag(m.tag)) ->
+      m.reference.map(NodeData.applyRef(_)).getOrElse(tag(m.tag)) ->
         m.tag
     } ++ r.pattern.constructForm.map { case (name, _) =>
       tag(name) -> name }.toList

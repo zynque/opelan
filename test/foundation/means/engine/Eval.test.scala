@@ -16,7 +16,7 @@ class EvalSuite extends munit.FunSuite {
         n -> ExternalNodeReference("opelan:langs/t", 0, i + 1) }.toMap
 
   private def app(tag: String, args: DetachedNode[NodeData]*) =
-    DetachedNode(NodeData.ExternalNodeRef(terms(tag)), args.toList)
+    DetachedNode(NodeData.applyRef(terms(tag)), args.toList)
 
   private def set(rules: String*): RuleSet =
     RuleSet(rules.map(readRuleOrGap).toList)
@@ -68,11 +68,11 @@ class EvalSuite extends munit.FunSuite {
     // 0: 1   1: add(0, 2)   2: 2  — root is the add = 3
     val d = doc(
       node(NodeData.IntData(1), Nil, Some(1)),
-      node(NodeData.ExternalNodeRef(terms("add")), List(0, 2), None),
+      node(NodeData.applyRef(terms("add")), List(0, 2), None),
       node(NodeData.IntData(2), Nil, Some(1)))
     assertEquals(eval(numOps, d, d.rootId), Right(NodeData.IntData(3)))
     // 0: ref:0 — a self reference is a cycle
-    val cyc = doc(node(NodeData.InternalNodeRef(0), Nil, None))
+    val cyc = doc(node(NodeData.useRef(0), Nil, None))
     assertEquals(eval(numOps, cyc, 0), Left(("cycle", 0)))
   }
 

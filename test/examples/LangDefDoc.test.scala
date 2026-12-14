@@ -122,7 +122,7 @@ class LangDefDocSuite extends FunSuite {
     val named = updateNodeData(addUse, s("add"), doc).toOption.get
     val healed = DocLanguage.linkCommitted(named, cid)
     assertEquals(healed.getNode(addUse).map(_.data),
-      Some(NodeData.ExternalNodeRef(foundationRefs("add"))))
+      Some(NodeData.applyRef(foundationRefs("add"))))
   }
 
   test("rule meanings reference their declaring nodes by identity") {
@@ -238,7 +238,7 @@ class LangDefDocSuite extends FunSuite {
     // at the rule's literal piece inside the def document.
     val parsed = languageFromDef(d).parse("6 % 4").get
     parsed.data match {
-      case NodeData.ExternalNodeRef(r) =>
+      case NodeData.Ref(NodeData.RefKind.Apply, NodeData.RefTarget.External(r)) =>
         assertEquals(r.documentUrl, url)
       case d => fail(s"expected the `%` construct's ref, got $d")
     }
@@ -246,7 +246,7 @@ class LangDefDocSuite extends FunSuite {
     // meanings never hold bare names.
     assert(updated.subtreeIds(ruleId).exists(k =>
       updated.getNode(k).exists(
-        _.data == NodeData.ExternalNodeRef(foundationRefs("add")))))
+        _.data == NodeData.applyRef(foundationRefs("add")))))
     // And `use` operands point at the pattern's piece nodes — the
     // `a` placeholder's node kept its id through the commit.
     val aLeaf = updated.subtreeIds(ruleId).find(k =>
@@ -255,7 +255,7 @@ class LangDefDocSuite extends FunSuite {
     val aPieceId = updated.getNode(aLeaf).get.parentId.get
     assert(updated.subtreeIds(ruleId).exists(k =>
       updated.getNode(k).exists(
-        _.data == NodeData.InternalNodeRef(aPieceId))))
+        _.data == NodeData.bindRef(aPieceId))))
   }
 
   test("a meaning field commits as terms through the language's own rules") {
@@ -290,7 +290,7 @@ class LangDefDocSuite extends FunSuite {
     val parsed = languageFromDef(
       langDefFromDocument(url, updated)).parse("5 - 3").get
     assertEquals(parsed.data,
-      NodeData.ExternalNodeRef(ExternalNodeReference(url, 0,
+      NodeData.applyRef(ExternalNodeReference(url, 0,
         doc.childrenOf(doc.childrenOf(ruleNodeIds(doc)(4))
           .find(metaConsOf(doc, _).contains("pattern")).get)
           .find(id => metaConsOf(doc, id).contains("literal") &&
@@ -377,7 +377,7 @@ class LangDefDocSuite extends FunSuite {
     // `5 %` commits the `%` construct — a ref into the def document,
     // the bound `5` its only child (the `100` is the meaning's quote).
     parsed.data match {
-      case NodeData.ExternalNodeRef(r) =>
+      case NodeData.Ref(NodeData.RefKind.Apply, NodeData.RefTarget.External(r)) =>
         assertEquals(r.documentUrl, url)
       case d => fail(s"expected the `%` construct's ref, got $d")
     }

@@ -7,7 +7,7 @@ class SerialSuite extends munit.FunSuite {
   // A document whose ids are not post-order (inserted nodes append) and
   // with an internal ref — exactly what a plain outline reparse breaks.
   private val base = buildDocument(n(s("root"), sl("a"), sl("b")))
-  private val edited = insertNode(n(s("c"), DetachedNode.leaf(NodeData.InternalNodeRef(0))),
+  private val edited = insertNode(n(s("c"), DetachedNode.leaf(NodeData.applyRef(0))),
     base.rootId, 0, base).toOption.get
 
   test("serialize/deserialize preserves every node id and ref") {

@@ -70,4 +70,4 @@ lazy val markdownTerms: Map[String, ExternalNodeReference] =
 // Node data applying a construct, inline — a document imports it when
 // the tree is inserted (see makeTyped / internalizeRefs).
 def markdownTag(term: String): NodeData =
-  NodeData.ExternalNodeRef(markdownTerms(term))
+  NodeData.applyRef(markdownTerms(term))

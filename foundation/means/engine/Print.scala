@@ -24,7 +24,7 @@ import opelan.foundation.means.text._
 // `termTag` is the same constructor the compile takes (DefLanguage's
 // term-name → node-data map), so a printed node is identified by the
 // data a parse would emit — refs, not names. The trees are detached
-// nodes in parser-output form (constructs by ExternalNodeRef).
+// nodes in parser-output form (constructs by external apply-ref).
 def printWith(
     set: RuleSet,
     termTag: String => NodeData,
@@ -94,6 +94,6 @@ def meaningTree(
       m.quoted.map(toDetached).getOrElse(
         DetachedNode(NodeData.GapData(""), Nil))
     case _ => DetachedNode(
-      m.reference.map(NodeData.ExternalNodeRef(_)).getOrElse(tag(m.tag)),
+      m.reference.map(NodeData.applyRef(_)).getOrElse(tag(m.tag)),
       m.arguments.map(meaningTree(_, tag)))
   }

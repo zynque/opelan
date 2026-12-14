@@ -79,7 +79,7 @@ class ReconcileSuite extends FunSuite {
     val content = contentId(built).get
     val entry = built.childrenOf(importsId(built).get).head
     val stored = updateNodeData(
-      content, NodeData.InternalNodeRef(entry), built).toOption.get
+      content, NodeData.applyRef(entry), built).toOption.get
     // Committing the inline-ref form of what's already stored keeps the
     // content node's data untouched — and its id, and its children's.
     val d = commitContent(content, n(er(kind), il(1)), stored).toOption.get
@@ -88,7 +88,7 @@ class ReconcileSuite extends FunSuite {
       stored.getNode(content).map(_.version))
     assertEquals(d.childrenOf(content), stored.childrenOf(content))
     assertEquals(
-      d.getNode(content).map(_.data), Some(NodeData.InternalNodeRef(entry)))
+      d.getNode(content).map(_.data), Some(NodeData.applyRef(entry)))
   }
 
   test("a commit to a missing node fails") {

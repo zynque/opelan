@@ -21,8 +21,8 @@ class DocumentEditorSuite extends munit.FunSuite {
   }
 
   test("parseNodeData parses internal refs") {
-    assertEquals(DocumentEditor.parseNodeData("&5"), NodeData.InternalNodeRef(5))
-    assertEquals(DocumentEditor.parseNodeData("&0"), NodeData.InternalNodeRef(0))
+    assertEquals(DocumentEditor.parseNodeData("&5"), NodeData.applyRef(5))
+    assertEquals(DocumentEditor.parseNodeData("&0"), NodeData.applyRef(0))
     assertEquals(DocumentEditor.parseNodeData("&"), NodeData.StringData("&"))
   }
 
@@ -30,9 +30,9 @@ class DocumentEditorSuite extends munit.FunSuite {
     assertEquals(DocumentEditor.displayData(NodeData.StringData("abc")), "\"abc\"")
     assertEquals(DocumentEditor.displayData(NodeData.IntData(3)), "3")
     assertEquals(DocumentEditor.displayData(NodeData.FloatData(2.5)), "2.5")
-    assertEquals(DocumentEditor.displayData(NodeData.InternalNodeRef(9)), "&9")
+    assertEquals(DocumentEditor.displayData(NodeData.applyRef(9)), "&9")
     assertEquals(
-      DocumentEditor.displayData(NodeData.ExternalNodeRef(ExternalNodeReference("doc.olw", 2, 7))),
+      DocumentEditor.displayData(NodeData.applyRef(ExternalNodeReference("doc.olw", 2, 7))),
       "ext:doc.olw@2#7"
     )
   }

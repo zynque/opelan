@@ -59,8 +59,8 @@ val exprDocText = """dialect
 val exprDoc: Document[NodeData] =
   applyDocText(
     makeTyped(langDefTypeRef,
-      NodeData.ExternalNodeRef(docTitleRef),
-      NodeData.ExternalNodeRef(docImportsRef),
+      NodeData.applyRef(docTitleRef),
+      NodeData.applyRef(docImportsRef),
       NodeData.StringData("lang: expression"),
       DetachedNode.leaf(NodeData.GapData(""))),
     _ => Some(DocLanguage),

@@ -15,7 +15,7 @@ case class RuleReading(
   lazy val semantics: Semantics = semanticsOf(rules, terms)
 
   def tag(term: String): NodeData =
-    terms.get(term).map(NodeData.ExternalNodeRef(_))
+    terms.get(term).map(NodeData.applyRef(_))
       .getOrElse(NodeData.GapData(term))
 }
 

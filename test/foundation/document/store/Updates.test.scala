@@ -20,8 +20,8 @@ class UpdatesSuite extends FunSuite {
 
   // A raw doc pinning dep@0 in its root data and in a child.
   private val pinned: Document[NodeData] = buildDocument(DetachedNode(
-    NodeData.ExternalNodeRef(ref0),
-    List(DetachedNode.leaf(NodeData.ExternalNodeRef(ref0)))))
+    NodeData.applyRef(ref0),
+    List(DetachedNode.leaf(NodeData.applyRef(ref0)))))
 
   test("refs pinned behind a head are pending") {
     assertEquals(
@@ -34,7 +34,7 @@ class UpdatesSuite extends FunSuite {
     val future = ExternalNodeReference("dep", 7, 0)
     assertEquals(
       pendingUpdates(
-        buildDocument(DetachedNode.leaf(NodeData.ExternalNodeRef(future))),
+        buildDocument(DetachedNode.leaf(NodeData.applyRef(future))),
         store),
       Nil)
   }
@@ -42,7 +42,7 @@ class UpdatesSuite extends FunSuite {
   test("a ref whose node vanished at head is a broken import, not an update") {
     val gone = ExternalNodeReference("dep", 0, 99)
     val d: Document[NodeData] =
-      buildDocument(DetachedNode.leaf(NodeData.ExternalNodeRef(gone)))
+      buildDocument(DetachedNode.leaf(NodeData.applyRef(gone)))
     assertEquals(pendingUpdates(d, store), Nil)
     assertEquals(
       brokenRefs(d, store).map { case (_, r, v) => (r, v) },
@@ -60,9 +60,9 @@ class UpdatesSuite extends FunSuite {
     assertEquals(pendingUpdates(d, store), Nil)
     val bumped = ExternalNodeReference("dep", 1, 0)
     assertEquals(d.getNode(d.rootId).map(_.data),
-      Some(NodeData.ExternalNodeRef(bumped)))
+      Some(NodeData.applyRef(bumped)))
     assert(d.childrenOf(d.rootId).forall(id =>
-      d.getNode(id).map(_.data).contains(NodeData.ExternalNodeRef(bumped))))
+      d.getNode(id).map(_.data).contains(NodeData.applyRef(bumped))))
   }
 
   test("acceptUpdates is a no-op without pending updates") {

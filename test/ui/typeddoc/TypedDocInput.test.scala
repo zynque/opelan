@@ -55,7 +55,7 @@ class TypedDocInputSuite extends munit.FunSuite {
     val m = typedDocUpdate(
       init.copy(store = seeded), TypedDocInput.Load(SheetLanguage.sampleDoc)).state
     val total = cellId(m.doc, 1, 3)
-    val Seq(NodeData.InternalNodeRef(qty), _) =
+    val Seq(NodeData.Ref(_, NodeData.RefTarget.Internal(qty)), _) =
       m.doc.childrenOf(total).map(id => m.doc.getNode(id).get.data).runtimeChecked
     // Parenthesized terms: each is its own memoized rule application.
     val long = (1 to 10).map(i => s"(ref:$qty * $i)").mkString(" + ")

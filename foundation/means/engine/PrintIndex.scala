@@ -33,21 +33,23 @@ private[means] case class PrintIndex(
   // beside `a + b`); `builderFor` selects by child count.
   val builders: Map[NodeData, List[Rule]] = set.rules.flatMap { r =>
     (if (Meaning.isConstruct(r.meaning))
-      List(r.meaning.reference.map(NodeData.ExternalNodeRef(_))
+      List(r.meaning.reference.map(NodeData.applyRef(_))
         .getOrElse(termTag(r.meaning.tag)) -> r)
     else Nil) ++
     r.pattern.constructForm.map { case (name, _) =>
       termTag(name) -> r }.toList
   }.map { case (d, r) => canonical(d) -> r }
-    // Same-doc keys arrive two ways — termTagOf emits an
-    // InternalNodeRef, a stored meaning's reference the external
-    // form — so lookups key on the canonical external form.
+    // Same-doc keys arrive two ways — termTagOf emits an internal
+    // apply-ref, a stored meaning's reference the external form — so
+    // lookups key on the canonical external form. The key asks what
+    // rule a node names, not how it references, so the canonical form
+    // drops the kind.
     .groupBy(_._1).map { case (d, rs) => d -> rs.map(_._2) }
 
   private def canonical(data: NodeData): NodeData =
     data match {
-      case NodeData.InternalNodeRef(id) =>
-        defUrl.map(url => NodeData.ExternalNodeRef(
+      case NodeData.Ref(_, NodeData.RefTarget.Internal(id)) =>
+        defUrl.map(url => NodeData.applyRef(
           ExternalNodeReference(url, 0, id))).getOrElse(data)
       case _ => data
     }
@@ -60,7 +62,7 @@ private[means] case class PrintIndex(
     // A ref anchored in another encoding of the language names its
     // construct through `nameOf`, then keys by that term's data.
     val key = data match {
-      case NodeData.ExternalNodeRef(r) if !builders.contains(data) =>
+      case NodeData.Ref(_, NodeData.RefTarget.External(r)) if !builders.contains(data) =>
         nameOf(r).map(termTag).map(canonical).getOrElse(data)
       case _ => canonical(data)
     }

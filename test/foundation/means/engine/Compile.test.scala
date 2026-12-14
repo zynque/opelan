@@ -135,17 +135,17 @@ class CompileSuite extends FunSuite {
 
   // A token-reading term whose data is a ref, and `value` — a
   // check-only term (no token production) accepting everything but a
-  // ref, the way the workbench's `value` excludes InternalNodeRef.
+  // ref, the way the workbench's `value` excludes an internal ref.
   // `cell` isn't a registered builtin: its constraint carries the
   // term's ref directly (a declared term binds the same way).
   private val cellRef = ExternalNodeReference("test:cell", 0, 1)
   private val cellLexicals = Map(
     cellRef -> LexicalTerm(
-      parser = Some(token("word")(_ => NodeData.InternalNodeRef(1))),
-      check = _.isInstanceOf[NodeData.InternalNodeRef]),
+      parser = Some(token("word")(_ => NodeData.useRef(1))),
+      check = { case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => true; case _ => false }),
     lexicalRefs("value") -> LexicalTerm(
       parser = None,
-      check = !_.isInstanceOf[NodeData.InternalNodeRef]))
+      check = { case NodeData.Ref(_, NodeData.RefTarget.Internal(_)) => false; case _ => true }))
 
   test("a lone-placeholder rule bound to a leaf is an operand") {
     val set = RuleSet(

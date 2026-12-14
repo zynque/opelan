@@ -14,7 +14,7 @@ class TypedSuite extends munit.FunSuite {
     n(er(plus), il(1), n(er(plus), il(2), il(3))))
 
   test("make lays out imports, title, then content under a typed root") {
-    assertEquals(doc.getNode(doc.rootId).map(_.data), Some(NodeData.ExternalNodeRef(ref)))
+    assertEquals(doc.getNode(doc.rootId).map(_.data), Some(NodeData.applyRef(ref)))
     val children = doc.childrenOf(doc.rootId)
     assertEquals(children.length, 3)
     assertEquals(importsId(doc), Some(children(0)))
@@ -22,7 +22,7 @@ class TypedSuite extends munit.FunSuite {
     // external ref (not imported into itself); its children are the
     // ext-ref entries.
     assertEquals(doc.getNode(children(0)).map(_.data),
-      Some(NodeData.ExternalNodeRef(importsRef)))
+      Some(NodeData.applyRef(importsRef)))
     assertEquals(titleId(doc), Some(children(1)))
     // The title node carries the `title` construct ref (imported); the
     // raw text is its child.
@@ -36,7 +36,7 @@ class TypedSuite extends munit.FunSuite {
     assertEquals(entries.map(_._2), List(titleRef, plus))
     val entry = entries.find(_._2 == plus).get._1
     val cid = contentId(doc).get
-    assertEquals(doc.getNode(cid).map(_.data), Some(NodeData.InternalNodeRef(entry)))
+    assertEquals(doc.getNode(cid).map(_.data), Some(NodeData.applyRef(entry)))
     assertEquals(externalRefOf(doc, cid), Some(plus))
     assert(isImportEntry(doc, entry))
     assert(!isImportEntry(doc, cid))

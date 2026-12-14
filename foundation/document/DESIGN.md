@@ -18,13 +18,16 @@ The substrate everything is built on — a direct port of olw-p4, extended:
   `validate` (structural integrity check).
 - **`compact`** — garbage-collects unreachable nodes, rewriting ids and
   returning an old→new id map. It is a deliberate **lineage boundary**:
-  callers must remap any `InternalNodeRef`s in node data.
+  callers must remap any `Ref` internal targets in node data.
 - **`NodeData`** — the concrete payload type: `StringData`, `IntData`,
-  `FloatData`, `InternalNodeRef(nodeId)`, `ExternalNodeRef(ref)` — a
-  transclusion-style cross-document reference whose
-  `ExternalNodeReference(documentUrl, documentVersionId, nodeId)` reads
-  as `url@version#node` — **`Import(ref)`**, an imports-section entry
-  aliasing an external ref so content uses plain internal refs —
+  `FloatData`, **`Ref(kind, target)`** — a reference whose *kind* says
+  what the referencing node does (`Apply`: my head is this construct;
+  `Bind`: I reference that node; `Use`: resolve through me) and whose
+  *target* is the address space (`Internal(nodeId)` in-document,
+  `External(ref)` cross-document, an
+  `ExternalNodeReference(documentUrl, documentVersionId, nodeId)`
+  reading as `url@version#node`) — imports-section entries are
+  `Ref(Use, External)` leaves so content uses plain internal refs —
   **`GapData(text)`** (a gap, see
   [`../DESIGN.md`](../DESIGN.md)), and **`SourceRef(nodeId)`**, a pointer
   to the definition, which, when interpreted, produced this node.

@@ -1,11 +1,11 @@
 # `foundation/document/typed/` — design
 
-**Typed documents** (`Typed.scala`): a document's *type* is an
-`ExternalNodeRef` in the root node's *data* — the header, naming the
+**Typed documents** (`Typed.scala`): a document's *type* is a
+`Ref(Apply, External)` in the root node's *data* — the header, naming the
 document that defines the dialect the rest of the tree is written in.
 A simple document can be just that: a root ref with data children. Most
 documents extend the standard core language, whose layout is positional:
-first child the *imports* node — a direct `ExternalNodeRef` to the core
+first child the *imports* node — a direct `Ref(Apply, External)` to the core
 language's `imports` declaration (self-import would be circular), its
 children the ext-ref entries — second the *title* node, carrying a ref
 to the `title` declaration with the raw text as its child, third the
@@ -19,8 +19,8 @@ Untyped documents are "raw".
 ## Everything by reference
 
 Content never displays a dialect construct by name. A node applying `mul`
-(or `vocabulary`, `term`, `row`) has as its data an `InternalNodeRef` to
-an import entry. That entry is an `ExternalNodeRef` to the construct's
+(or `vocabulary`, `term`, `row`) has as its data a `Ref(Apply, Internal)` to
+an import entry. That entry is a `Ref(Use, External)` to the construct's
 declaration in its `lang:` document — the first meaning-position node
 that builds it in the rules (`a × b means mul(a, b)` declares `mul`;
 every later occurrence, and every document use, is a reference to that
@@ -45,8 +45,8 @@ caption, not a key.
 ## Imports (`Imports.scala`)
 
 Every external node a typed document uses is imported once, as an
-`ExternalNodeRef` leaf in its imports section, and used through
-`InternalNodeRef`s to that entry. `internalizeRefs` moves inline
+`Ref(Use, External)` leaf in its imports section, and used through
+`Ref(Apply, Internal)`s to that entry. `internalizeRefs` moves inline
 external refs, as builders, parsers, and clipboards write them, into the
 imports on insert, and `extractExternalized` reverses that.
 `externalRefOf` dereferences one hop.

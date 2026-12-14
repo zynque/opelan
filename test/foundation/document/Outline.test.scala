@@ -54,7 +54,7 @@ class OutlineSuite extends munit.FunSuite {
     val d = parse("\"root\"\n  ref:opelan:docs/a@2#5").get
     assertEquals(
       d.childrenOf(d.rootId).map(id => d.getNode(id).map(_.data)),
-      List(Some(NodeData.ExternalNodeRef(
+      List(Some(NodeData.applyRef(
         ExternalNodeReference("opelan:docs/a", 2, 5)))))
   }
 

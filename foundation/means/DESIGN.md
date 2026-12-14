@@ -177,7 +177,7 @@ notation.
 "the cell at column 3, row 4" — but storing the position would retarget
 the ref when a row is inserted, the classic spreadsheet bug. Instead the
 meaning resolves at parse time to the cell's stable node identity
-(today's `InternalNodeRef`) and prints back as its current position.
+(today.s `Ref(Apply, Internal)`) and prints back as its current position.
 Rules need a way to mark parse-time versus evaluation-time meanings.
 
 More examples the notation should handle: comparison chains
