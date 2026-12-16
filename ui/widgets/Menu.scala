@@ -31,6 +31,27 @@ def menu[I](
         Vector(scrim(dismiss), menuPanel(theme)(sections*))
        else Vector.empty))
 
+// A labelled dropdown: the trigger shows the current choice, the panel
+// the alternatives — `menu`'s structure with a value where the icon was.
+def dropdown[I](
+    label: String, open: Boolean, toggle: I, dismiss: I,
+    theme: Theme = Theme.dark)(
+    sections: MenuSection[I]*): View[I] =
+  els("div", style("position: relative; display: inline-flex;"))(
+    Vector(
+      el("button",
+        Map(
+          "class" -> ("opl-btn" + (if (open) " opl-btn-active" else "")),
+          "style" -> "display: inline-flex; align-items: center; gap: 6px;"),
+        events = on("click", toggle))(
+        el("span")(text(label)),
+        el("span",
+          style(s"color: ${theme.textMuted}; font-size: 9px;"))(
+          text("▾")))) ++
+      (if (open)
+        Vector(scrim(dismiss), menuPanel(theme)(sections*))
+       else Vector.empty))
+
 // The hamburger trigger.
 def menuButton[I](
     open: Boolean, toggle: I, theme: Theme = Theme.dark): View[I] =

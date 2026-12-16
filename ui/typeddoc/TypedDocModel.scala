@@ -42,6 +42,8 @@ case class TypedDocModel(
     pushedSelect: Option[SelectTarget] = None,
     pushMode: DocPush = DocPush.Open,
     view: DocView = DocView.Editor,
+    // Whether the toolbar's view dropdown is open.
+    viewMenuOpen: Boolean = false,
     text: String = "",
     textEpoch: Int = 0,
     status: String = "Ready",
@@ -74,6 +76,10 @@ case class TypedDocModel(
 // text edits, and outputs routed up from the editor child.
 enum TypedDocInput {
   case SwitchView(view: DocView)
+  // The view dropdown's open state — a click on the trigger toggles,
+  // the scrim dismisses.
+  case ToggleViewMenu
+  case CloseViewMenu
   // `selectId` optionally selects a node in the loaded document — the
   // follow-a-ref jump target.
   case Load(doc: Document[NodeData], selectId: Option[Int] = None)

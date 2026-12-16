@@ -49,7 +49,10 @@ private def autoAccept(
 
 private def step(m: TypedDocModel, input: TypedDocInput): Update[TypedDocModel, TypedDocOutput, TypedDocInput] =
   input match {
-    case SwitchView(v) => Update(m.copy(view = v))
+    case SwitchView(v) => Update(m.copy(view = v, viewMenuOpen = false))
+    case ToggleViewMenu =>
+      Update(m.copy(viewMenuOpen = !m.viewMenuOpen))
+    case CloseViewMenu => Update(m.copy(viewMenuOpen = false))
     case Load(d, sel)  => load(m, d, sel, "Document loaded")
     // The doc plus its shared history both come from the session —
     // emit no DocChanged echo: the owner already knows, and the echo

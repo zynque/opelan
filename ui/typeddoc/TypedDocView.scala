@@ -13,7 +13,8 @@ import opelan.ui.widgets._
 
 private val theme = Theme.dark
 
-// Pure view: a toolbar choosing the editing surface, a split body — the
+// Pure view: a toolbar choosing the editing surface and a second bar
+// for the document actions, a split body — the
 // structural editor on the left, the language's live derived views in
 // the sidebar on the right — and a status bar. The editor mount stays
 // mounted in every mode; hiding with display:none keeps the child's
@@ -24,6 +25,7 @@ private val theme = Theme.dark
 def typedDocView(m: TypedDocModel): View[TypedDocInput] =
   el("div", style("height: 100%; display: flex; flex-direction: column;"))(
     toolbar(m),
+    docBar(m),
     el("div", style("flex: 1; display: flex; min-height: 0;"))(
       editorPane(m),
       derivedPane(m),
@@ -36,11 +38,8 @@ private def editorPane(m: TypedDocModel): View[TypedDocInput] =
     mount)
 
 // A derived view fills the pane — the app surface alone, no editor.
-// The bar carries the two navigations out: Raw tree shows this
-// document's own representation (the structural editor); Definition
-// (F12) follows
-// the type ref to the language document. The pane is focusable so F12
-// works anywhere; a click that didn't land inside an editor focuses it.
+// The pane is focusable so F12 (go to definition) works anywhere; a
+// click that didn't land inside an editor focuses it.
 private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
   // The view actually shown: if the doc's language doesn't offer the
   // requested view — e.g. its definition was edited — fall back to the
@@ -74,8 +73,8 @@ private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
         s"min-height: 0; outline: none; background: ${theme.surface}; " +
         s"color: ${theme.text};" + hidden(active.isEmpty))),
     events = Map("keydown" -> keydown, "click" -> click))(
-    active.toList.flatMap(name => Vector(derivedBar(name),
-      if (name == "edit") editPane(m) else derivedBody(name, m))))
+    active.toList.map(name =>
+      if (name == "edit") editPane(m) else derivedBody(name, m)))
 }
 
 // The `edit` view is a language's free-text editing surface: the
@@ -114,13 +113,6 @@ private def editPane(m: TypedDocModel): View[TypedDocInput] = {
   }
 }
 
-private def derivedBar(name: String): View[TypedDocInput] =
-  toolBar(theme)(
-    el("span", style(s"color: ${theme.textMuted}; margin-right: 12px;"))(
-      text(s"view: $name")),
-    button("Definition (F12)", TypedDocInput.GoToDefinition, theme = theme),
-    button("Raw tree", TypedDocInput.SwitchView(DocView.Editor), theme = theme))
-
 private def derivedBody(name: String, m: TypedDocModel): View[TypedDocInput] = {
   val rendered = languageForDoc(m.doc, m.store)
     .map(_.renderWith(name, m.doc, m.gapRetry, m.docUrl))
@@ -131,36 +123,59 @@ private def derivedBody(name: String, m: TypedDocModel): View[TypedDocInput] = {
     body(rendered))
 }
 
+// Line 1: which surface fills the pane, then what the document is.
+// `view` is a dropdown over every surface — the structural editor
+// ("raw tree") and the language's derived views; `edit` is the opening
+// surface but needn't be a listed view, so it's offered when the menu
+// lacks it (markdown).
 private def toolbar(m: TypedDocModel): View[TypedDocInput] =
   toolBar(theme)(
+    el("span", style(s"color: ${theme.textMuted};"))(text("view:")),
+    dropdown(viewLabel(m), m.viewMenuOpen,
+      TypedDocInput.ToggleViewMenu, TypedDocInput.CloseViewMenu, theme)(
+      MenuSection(None, viewItems(m))),
+    el("span", style(s"color: ${theme.textMuted}; margin-left: 10px;"))(
+      text(s"type: ${typeLabel(m)}")))
+
+private def viewLabel(m: TypedDocModel): String =
+  m.view match {
+    case DocView.Editor     => "raw tree"
+    case DocView.Derived(n) => n
+  }
+
+private def viewItems(m: TypedDocModel): Vector[MenuItem[TypedDocInput]] = {
+  def item(label: String, v: DocView): MenuItem[TypedDocInput] =
+    MenuItem(label, TypedDocInput.SwitchView(v), active = m.view == v)
+  Vector(item("raw tree", DocView.Editor)) ++
+    languageForDoc(m.doc, m.store).toList.flatMap(l =>
+      Option.when(l.offersEdit && !l.views.contains("edit"))(
+        item("edit", DocView.Derived("edit"))).toList ++
+        l.views.map(v => item(v, DocView.Derived(v))))
+}
+
+// Line 2: the document actions — go to definition follows the doc's
+// type ref to the language document, the auto-update toggle opts
+// pending pin bumps in without the click, and the accept button
+// appears only when a ref actually pins behind a head. A ref whose
+// node is gone at the head can't be bumped — it surfaces as a broken
+// count, not an update.
+private def docBar(m: TypedDocModel): View[TypedDocInput] =
+  toolBar(theme)(
     (Vector(
-      viewButton("raw tree", DocView.Editor, m)) ++
-      languageForDoc(m.doc, m.store).toList.flatMap(l =>
-        // `edit` is the opening surface but needn't be a listed view —
-        // surface the button when the menu lacks it (markdown).
-        Option.when(l.offersEdit && !l.views.contains("edit"))(
-          viewButton("edit", DocView.Derived("edit"), m)).toList ++
-        l.views.map(v => viewButton(v, DocView.Derived(v), m))) ++
-      Vector(
-        el("span", style(s"color: ${theme.textMuted}; margin: 0 10px;"))(
-          text(s"type: ${typeLabel(m)}"))) ++
+      button("Go to Definition (F12)", TypedDocInput.GoToDefinition,
+        theme = theme),
+      button(
+        s"auto-update: ${if (autoUpdateEnabled(m.doc)) "on" else "off"}",
+        TypedDocInput.ToggleAutoUpdate,
+        active = autoUpdateEnabled(m.doc), theme = theme)) ++
       pendingControls(m))*)
 
-// Pending pin updates + the auto-update opt-in: the accept button
-// appears only when a ref pins behind a head; the toggle writes the
-// flag into the document itself. A ref whose node is gone at the head
-// can't be bumped — it surfaces as a broken count, not an update.
 private def pendingControls(m: TypedDocModel): Vector[View[TypedDocInput]] = {
   val n = pendingUpdates(m.doc, m.store).length
-  val broken = brokenRefs(m.doc, m.store)
   (if (n == 0) Vector.empty
    else Vector(button(s"Update ($n)", TypedDocInput.AcceptUpdates,
      ButtonStyle.Primary, theme = theme))) ++
-  Vector(button(
-    s"auto-update: ${if (autoUpdateEnabled(m.doc)) "on" else "off"}",
-    TypedDocInput.ToggleAutoUpdate,
-    active = autoUpdateEnabled(m.doc), theme = theme)) ++
-    brokenChip(broken)
+    brokenChip(brokenRefs(m.doc, m.store))
 }
 
 private def brokenChip(
@@ -176,11 +191,6 @@ private def brokenChip(
       }.mkString("\n")))(
     Vector(text(s"broken: ${broken.length}"))))
 
-
-private def viewButton(
-    label: String, v: DocView, m: TypedDocModel): View[TypedDocInput] =
-  button(label, TypedDocInput.SwitchView(v),
-    active = m.view == v, theme = theme)
 
 private def typeLabel(m: TypedDocModel): String =
   languageForDoc(m.doc, m.store).map(_.name).getOrElse {
