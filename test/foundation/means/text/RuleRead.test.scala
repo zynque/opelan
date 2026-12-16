@@ -4,7 +4,7 @@ import munit.FunSuite
 import opelan.foundation.means._
 import opelan.foundation.means.Piece._
 import opelan.foundation.means.Meaning._
-import opelan.foundation.means.engine.foundationRefs
+import opelan.foundation.native.foundationRefs
 
 class RuleReadSuite extends FunSuite {
 

@@ -8,9 +8,10 @@ import opelan.foundation.interpreter.Referent
 import opelan.foundation.langdef.doc._
 import opelan.foundation.langdef.syntax._
 import opelan.foundation.means.RuleSet
-import opelan.foundation.means.engine.{
-  compileRules, lexiconSignature, printViewWith,
-  rephraseRuleSet, leafView, withLiterals}
+import opelan.foundation.means.compile.{
+  compileRules, lexiconSignature, withLiterals}
+import opelan.foundation.means.print.{printViewWith, leafView}
+import opelan.foundation.means.rephraseRuleSet
 import opelan.foundation.langdef.view.{defSummary, defView}
 import opelan.foundation.language.{
   EditSurface, GapRetry, InputSessions, Language, SyntaxChange,
@@ -33,10 +34,10 @@ class DefLanguage(
     impls: Impls,
     resolve: ExternalNodeReference => Option[Language] = (_ => None),
     interpretDef: LanguageDef => Option[Language] = (_ => None),
-    // Interpretation-runtime context for the eval dual-run (PLAN, the
-    // interpretation path): the store refs resolve through, plus the
-    // seeded natives per document url standing in for def decode.
-    store: Store = Store.empty,
+    // Interpretation-runtime context (PLAN, the interpretation path):
+    // the store refs resolve through, plus the seeded natives per
+    // document url standing in for def decode.
+    val store: Store = Store.empty,
     nativeSeeds: Map[String, Map[Int, Referent]] = Map.empty)
     extends Language {
 
@@ -185,8 +186,7 @@ class DefLanguage(
               termName)(doc, id))
         case "eval" if expressionDialect => contentId(doc)
           .toRight(noContent).map(id =>
-            dualEvalView(reading, termName, store, nativeSeeds)(
-              doc, id, docUrl))
+            evalView(store, nativeSeeds)(doc, id, docUrl))
         // An unlisted builtin is still renderable by its own name —
         // `print` renders a language's text surface (docText) without
         // claiming a slot in the view menu.
@@ -202,7 +202,7 @@ class DefLanguage(
 
   private def viewCtx(retry: GapRetry, docUrl: Option[String]) =
     ViewContext(Map.empty, inputs.parse(retry), interpretDef, docUrl,
-      termName, viewDialect)
+      termName, viewDialect, () => defRuntimeCache(store, nativeSeeds))
 
   private def runBuiltin(
       b: BuiltinView, settings: Map[String, String],

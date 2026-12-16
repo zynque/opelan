@@ -2,7 +2,7 @@ package opelan.foundation.langdef.doc
 
 import opelan.foundation.document._
 import opelan.foundation.grammar._
-import opelan.foundation.means.engine.LexicalTerm
+import opelan.foundation.means.compile.LexicalTerm
 import opelan.foundation.means.text._
 
 // The `lang:` document's text surface as a production — what

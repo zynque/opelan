@@ -1,7 +1,7 @@
 package opelan.examples.sheet
 
 import opelan.examples.isTerm
-import opelan.foundation.means.engine.dataText
+import opelan.foundation.means.print.dataText
 import opelan.foundation.document._
 import opelan.foundation.document.typed._
 
@@ -12,7 +12,7 @@ import opelan.foundation.document.typed._
 // `Ref(Use, Internal)` leaf naming the cell it resolves to — keeping its
 // id, so provenance survives — or a gap leaf showing the name it
 // displayed when the target sits outside the grid. The projected document
-// is what the derived views evaluate and print: `evalNode` follows the
+// is what the views evaluate and print: `interpret` follows the
 // internal refs, and its visiting set reports ref cycles as gaps.
 
 // The document with every `ref` construct under `rootId` rewritten to

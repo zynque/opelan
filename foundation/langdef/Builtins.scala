@@ -6,8 +6,9 @@ import opelan.foundation.grammar.Lexicon
 import opelan.foundation.langdef.syntax._
 import opelan.foundation.langdef.doc.{defDocLineMarks, documentTerm}
 import opelan.foundation.language.EditSurface
-import opelan.foundation.means.engine.LexicalTerm
+import opelan.foundation.means.compile.LexicalTerm
 import opelan.foundation.means.text.ruleLexicon
+import opelan.foundation.interpreter.RuntimeCache
 
 // The code-side semantics a language definition names. A LanguageDef
 // references lexicons, views, and input parsers by name — behavior lives
@@ -66,12 +67,18 @@ case class ViewContext(
     // The term name a construct ref stands for: ambient refs name
     // themselves; a ref anchored inside another def document names the
     // vocabulary term its node declares — resolved through the host's
-    // store. Views evaluating stored nodes pass it to evalNode.
+    // store. Views evaluating stored nodes interpret through `runtimeCache`.
     termName: ExternalNodeReference => Option[String] = (_ => None),
     // The definition a view interprets constructs by — the rendered
     // def when it has rules, else the def its input grammar pins — so
     // an authored `a // b` evaluates and prints wherever it reads.
-    dialect: Option[LanguageDef] = None) {
+    dialect: Option[LanguageDef] = None,
+    // The interpretation runtime a view evaluates through — built per
+    // call (a cache is mutable): the host's store plus its seeded
+    // natives, so a view's `interpret` sees every document the
+    // language resolves. An empty store where the host supplies none.
+    runtimeCache: () => RuntimeCache = () => defRuntimeCache(
+      opelan.foundation.document.store.Store.empty)) {
 
   // The dialect's rules and term anchors — what a view reads
   // constructs by (the derived `eval`/`print`, a sheet's cells).

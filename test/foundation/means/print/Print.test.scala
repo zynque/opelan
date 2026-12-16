@@ -1,10 +1,11 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means.print
 
 import munit.FunSuite
 import opelan.foundation.document._
 import opelan.foundation.grammar._
 import opelan.foundation.means._
 import opelan.foundation.means.text._
+import opelan.foundation.means.compile._
 
 // The derived printer: construct-meaning rules are templates, the binding list
 // supplies minimal parentheses — mirroring the contexts operatorTable

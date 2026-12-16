@@ -7,7 +7,7 @@ import opelan.foundation.langdef.doc._
 import opelan.foundation.langdef.syntax._
 import opelan.foundation.language.InputSessions
 import opelan.foundation.means.{Meaning, Pattern, Rule}
-import opelan.foundation.means.engine.{hasGap, gapQuoteText, phraseMeaning}
+import opelan.foundation.means._
 import opelan.foundation.means.text.{
   noLanguage, readConstraintsText, readPattern, readRuleOrGap}
 

@@ -2,7 +2,9 @@ package opelan.examples.sheet
 
 import opelan.examples.expr.exprReading
 import opelan.foundation.document._
-import opelan.foundation.means.engine.{evalNode, printViewWith, valueText, leafView}
+import opelan.foundation.interpreter._
+import opelan.foundation.langdef.meaningText
+import opelan.foundation.means.print.{printViewWith, leafView}
 import opelan.foundation.view.ViewTree
 import opelan.foundation.view.ViewTree._
 import opelan.foundation.langdef.RuleReading
@@ -15,14 +17,15 @@ import opelan.foundation.langdef.RuleReading
 private[sheet] def valueOf(
     doc: Document[NodeData], cellId: Int,
     currency: Option[String], reading: RuleReading,
-    nameOf: ExternalNodeReference => Option[String])
+    nameOf: ExternalNodeReference => Option[String],
+    cache: RuntimeCache, docUrl: String)
     : DetachedNode[NodeData] =
   doc.getNode(cellId) match {
     case Some(node)
         if node.childIds.isEmpty &&
            !isInternalRef(node.data) =>
       input(cellId, txt(cellText(doc, cellId)))
-    case _ => evalCell(doc, cellId, currency, reading, nameOf)
+    case _ => evalCell(doc, cellId, currency, cache, docUrl)
   }
 
 private def isInternalRef(d: NodeData): Boolean = d match {
@@ -30,26 +33,26 @@ private def isInternalRef(d: NodeData): Boolean = d match {
   case _                                             => false
 }
 
-// A computed value, evaluated by the derived evaluator over the
-// ref-resolved projection (`evalNode`, `resolveGridRefs`): a formula's
-// operators resolve to foundational definitions by reference, an
-// `Ref(Use, Internal)` leaf evaluates the cell it names, and a blocked or
-// cyclic ref renders as a gap tagged to the blocking node. With the
-// view's `currency` setting, every computed result shows as money
-// ("$8.10", "$8.00") — literal inputs stay plain.
+// A computed value, interpreted under the eval perspective over the
+// ref-resolved projection (`resolveGridRefs`): a formula's operators
+// apply their definitions by reference, a `Ref(Use, Internal)` leaf
+// folds to the cell it names, and a blocked or cyclic ref surfaces as
+// a gap meaning. With the view's `currency` setting, every computed
+// result shows as money ("$8.10", "$8.00") — literal inputs stay plain.
 private def evalCell(
     doc: Document[NodeData], cellId: Int,
-    currency: Option[String], reading: RuleReading,
-    nameOf: ExternalNodeReference => Option[String])
+    currency: Option[String],
+    cache: RuntimeCache, docUrl: String)
     : DetachedNode[NodeData] =
-  evalNode(reading.semantics, reading.terms, doc, cellId, Set(cellId),
-    nameOf) match {
-    case Right(v) => (currency, v) match {
+  interpret(ExternalNodeReference(docUrl, workingVersion, cellId),
+    evalPerspective, cache) match {
+    case DetachedNode(NodeData.GapData(text), Nil) =>
+      from(cellId, gap(text))
+    case meaning => (currency, meaning.data) match {
       case (Some(c), NodeData.IntData(n))   => txt(c + "%.2f".format(n.toDouble))
       case (Some(c), NodeData.FloatData(n)) => txt(c + "%.2f".format(n))
-      case _                                => txt(valueText(v))
+      case _                                => txt(meaningText(meaning))
     }
-    case Left((msg, srcId)) => from(srcId, gap(msg))
   }
 
 // The surface text a cell's projected editor shows — in both views —

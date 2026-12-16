@@ -2,7 +2,7 @@ package opelan.foundation.means.text
 
 import opelan.foundation.document.{ExternalNodeReference, NodeData}
 import opelan.foundation.means._
-import opelan.foundation.means.engine.foundationRefs
+import opelan.foundation.native.foundationRefs
 import opelan.foundation.grammar._
 
 // Read one rule from text:

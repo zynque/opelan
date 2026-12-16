@@ -4,7 +4,7 @@ import opelan.foundation.document._
 import opelan.foundation.document.typed.sameNode
 import NodeShape._
 import opelan.foundation.interpreter._
-import opelan.foundation.means.engine.{foundationalOf, foundationRefs}
+import opelan.foundation.native.{foundationalOf, foundationRefs}
 import opelan.foundation.means.{lexicalRefs, lexicalTermOf}
 
 // Placeholder definitions — terms the workbench needs before the

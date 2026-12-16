@@ -4,7 +4,7 @@ import opelan.foundation.document._
 import opelan.foundation.langdef._
 import opelan.foundation.langdef.doc._
 import opelan.foundation.means.{Meaning, Rule, RuleSet}
-import opelan.foundation.means.engine.{meaningTree, printWith}
+import opelan.foundation.means.print.{meaningTree, printWith}
 import opelan.foundation.means.text.{
   meaningView, patternView, printMeaning, readPattern, ruleView, whereView}
 import opelan.foundation.view.ViewTree._

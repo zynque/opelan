@@ -7,7 +7,7 @@ import opelan.foundation.langdef.doc._
 import opelan.foundation.langdef.syntax._
 import opelan.foundation.language.{InputSessions, SyntaxChange, TextSyntax}
 import opelan.foundation.means._
-import opelan.foundation.means.engine._
+import opelan.foundation.means.compile._
 import opelan.foundation.means.text._
 import opelan.foundation.grammar._
 

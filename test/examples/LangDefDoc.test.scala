@@ -13,7 +13,7 @@ import opelan.foundation.langdef.syntax._
 import opelan.foundation.langdef.view._
 import opelan.foundation.language.{InputSessions, TextSession}
 import opelan.foundation.means.{Meaning, Pattern, Piece}
-import opelan.foundation.means.engine.{foundationRefs, foundationalOf}
+import opelan.foundation.native.{foundationRefs, foundationalOf}
 import opelan.foundation.means.text.{printPattern, printRule, readRuleOrGap}
 import opelan.foundation.document.Detached._
 import munit.FunSuite

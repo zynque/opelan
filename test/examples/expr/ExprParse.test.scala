@@ -3,7 +3,7 @@ package opelan.examples.expr
 import opelan.examples.languageFromDef
 import opelan.foundation.document._
 import opelan.foundation.document.Detached._
-import opelan.foundation.means.engine.{leafText, printWith}
+import opelan.foundation.means.print.{leafText, printWith}
 
 // The expression language's parse surface: literals, precedence,
 // parentheses, signum, and the whole recovery contract — asserted on

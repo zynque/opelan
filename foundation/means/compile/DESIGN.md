@@ -1,15 +1,15 @@
-# `foundation/means/engine/` — design
+# `foundation/means/compile/` — design
 
-> **Deprecated.** Replaced by [`../../interpreter`](../../interpreter/DESIGN.md):
-> meaning terms are open meanings evaluated by `evaluateMeaning` —
-> `use`/`quote` survive as meta-constructs; `builtin` became
-> `Referent.Native` ([`../../native`](../../native/DESIGN.md)), and
-> `literal` dissolved (leaves self-mean). Kept for the `Desugar`/
-> `Compile` design notes until the old path is removed.
 
-The rule engine: what a matched rule's meaning evaluates to, and how
-rule sets compile down to [`foundation/grammar`](../../grammar/DESIGN.md)
-combinator compositions.
+How `means` rules compile: what a matched rule's meaning builds at
+parse time, and how rule sets compile down to
+[`foundation/grammar`](../../grammar/DESIGN.md) combinator
+compositions. The evaluator this machinery's semantics rules once fed
+is gone — replaced by [`../../interpreter`](../../interpreter/DESIGN.md):
+a def's `means` clause decodes into an open meaning dispatched by
+perspective (`builtin` became `Referent.Native` in
+[`../../native`](../../native/DESIGN.md)). The derived printer lives
+in [`../print`](../print).
 
 ## A meaning is a term, evaluated (`MeaningApply`, `Desugar`)
 
@@ -26,9 +26,7 @@ number`) rather than a combinator. Two consequences: placeholders splice
 at tree level, so `5 %` producing `div(5, 100)` keeps the `5` node's
 identity; and meaning builtins belong to `lang:`'s vocabulary, not the
 defined language's, so vocabulary derivation must not turn them into
-constructs. Evaluation-time meanings (`add(a, b) means builtin num-add`)
-are the same form — one evaluation story for parse-time and eval-time
-layers alike.
+constructs.
 
 A displayed phrase desugars when it is *read* (`Desugar.scala`): it
 parses through the language's own rules, and the parsed tree becomes

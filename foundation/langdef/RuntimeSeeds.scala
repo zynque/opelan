@@ -5,9 +5,9 @@ import opelan.foundation.document.{
 import opelan.foundation.document.store.Store
 import opelan.foundation.document.Detached.sl
 import opelan.foundation.interpreter._
-import opelan.foundation.means.engine.foundationDefs
+import opelan.foundation.native.foundationDefs
 import opelan.foundation.means.lexicalTermNames
-import opelan.foundation.native.intsDef
+import opelan.foundation.native.{checkedDiv, numsDef}
 
 // The runtime composition the def decode needs: the seeded type
 // perspective, plus document caches for the foundation's other
@@ -38,14 +38,19 @@ def defRuntimeCache(
 private val arithmeticUrl = "opelan:foundation/arithmetic"
 private val lexicalUrl = "opelan:foundation/lexical"
 
-// The arithmetic table's ops — the interpreter's intsDef impls keyed
+// The arithmetic table's ops — the interpreter's numsDef impls keyed
 // to the urls documents store (means' address table, append-only).
 private val arithmeticReferents: Map[Int, Referent] = {
-  val impls: Map[String, List[Int] => Int] = Map(
-    "add" -> (_.sum), "sub" -> (_.reduce(_ - _)), "mul" -> (_.product),
-    "div" -> (_.reduce(_ / _)), "neg" -> (xs => -xs.head))
+  val impls: Map[String, (List[Int] => Int, List[Double] => Double)] = Map(
+    "add" -> ((_.sum), (_.sum)),
+    "sub" -> ((_.reduce(_ - _)), (_.reduce(_ - _))),
+    "mul" -> ((_.product), (_.product)),
+    "div" -> ((_.reduce(_ / _)), checkedDiv),
+    "neg" -> ((xs => -xs.head), (xs => -xs.head)))
   foundationDefs.flatMap(d =>
-    impls.get(d.name).map(f => intsDef(d.ref, f))).toMap
+    impls.get(d.name).map { case (fi, fd) => numsDef(
+      d.ref, fi, fd, arity = d.arity, alwaysFloat = d.name == "div") })
+    .toMap
 }
 
 // Lexical terms anchor where-constraint types — Any-typed natives

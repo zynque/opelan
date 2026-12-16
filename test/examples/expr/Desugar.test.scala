@@ -5,11 +5,11 @@ import opelan.foundation.grammar._
 import opelan.foundation.langdef.Impls
 import opelan.foundation.langdef.syntax.{lexicalTerms, standardLexicon}
 import opelan.foundation.means._
-import opelan.foundation.means.engine._
+import opelan.foundation.means.compile._
 import opelan.foundation.means.text._
 import Detached._
 
-// The phrase desugar (foundation/means/engine/Desugar.scala,
+// The phrase desugar (foundation/means/Desugar.scala,
 // foundation/means/DESIGN.md, *Phrases desugar at entry*): a phrase
 // meaning parses through the
 // language's own rules when it is read, becoming term trees —

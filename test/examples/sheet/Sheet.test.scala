@@ -86,8 +86,10 @@ class SheetSuite extends munit.FunSuite {
     val sid = contentId(doc).get
     val noGrammar = ViewTree.flatten(sheetView(doc, sid))
     assert(noGrammar.split("\n")(6).contains("?D5 / B6"), noGrammar)
-    val healed = ViewTree.flatten(
-      sheetView(doc, sid, ViewContext(parseInput = SheetLanguage.parseInput)))
+    val healed = ViewTree.flatten(sheetView(doc, sid, ViewContext(
+      parseInput = SheetLanguage.parseInput,
+      runtimeCache = () =>
+        opelan.foundation.langdef.defRuntimeCache(SheetLanguage.store))))
     assertEquals(healed.split("\n")(6), "per person\t\t\t8.1")
     // the document itself still holds the gap
     assert(doc.getNode(cellId(6, 3)).exists(_.data.isInstanceOf[NodeData.GapData]))

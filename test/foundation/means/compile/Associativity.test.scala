@@ -1,10 +1,11 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means.compile
 
 import munit.FunSuite
 import opelan.foundation.document._
 import opelan.foundation.grammar._
 import opelan.foundation.means._
 import opelan.foundation.means.text._
+import opelan.foundation.means.print._
 
 // Worked examples drive operator associativity (Associativity.scala):
 // left by default, `a ^ b ^ c means a ^ (b ^ c)` selects right, and

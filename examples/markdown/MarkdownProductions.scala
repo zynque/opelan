@@ -6,7 +6,7 @@ import opelan.foundation.langdef._
 import opelan.foundation.langdef.LeafKind
 import opelan.foundation.langdef.syntax.{LeafDef, leafAccepts, leafParser}
 import opelan.foundation.means._
-import opelan.foundation.means.engine.{LexicalTerm, ruleTree, sequenceRule}
+import opelan.foundation.means.compile.{LexicalTerm, ruleTree, sequenceRule}
 import opelan.foundation.means.text.readPattern
 
 // The named productions the def's `where` terms bind — `Impls.

@@ -101,3 +101,15 @@ object NodeDataText {
       body.substring(body.lastIndexOf('@') + 1, body.lastIndexOf('#')).toInt,
       body.drop(body.lastIndexOf('#') + 1).toInt)
 }
+
+// A value's display form: a whole float prints without a fraction
+// ("3", not "3.0"), and decimals are display-rounded — stored values
+// stay exact, the shown number drops float noise (Num.show's rule).
+def valueText(d: NodeData): String = d match {
+  case NodeData.IntData(v)   => v.toString
+  case NodeData.FloatData(v) =>
+    val r = if (v.isWhole) v else math.round(v * 1e10) / 1e10
+    if (r.isWhole && r.abs < 1e15) r.toLong.toString else r.toString
+  case NodeData.StringData(s) => s
+  case other                  => NodeDataText.show(other)
+}

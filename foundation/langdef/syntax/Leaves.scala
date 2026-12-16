@@ -3,7 +3,7 @@ package opelan.foundation.langdef.syntax
 import opelan.foundation.document._
 import opelan.foundation.grammar._
 import opelan.foundation.langdef._
-import opelan.foundation.means.engine.LexicalTerm
+import opelan.foundation.means.compile.LexicalTerm
 import opelan.foundation.means.lexicalRefs
 
 // A named leaf production a `where` term binds to — which token

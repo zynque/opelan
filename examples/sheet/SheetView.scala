@@ -5,6 +5,7 @@ import opelan.examples.expr.exprReading
 import opelan.foundation.document._
 import opelan.foundation.view.ViewTree._
 import opelan.foundation.langdef.{RuleReading, ViewContext}
+import opelan.foundation.interpreter.RuntimeCache
 
 // The sheet document layout: the content subtree is a `sheet` node whose
 // children are rows — `row`, or `hrow` for a header row — and a row's
@@ -32,10 +33,15 @@ def sheetView(
   val d = resolveGridRefs(healGaps(doc, sheetId, ctx.parseInput), sheetId)
   val currency = ctx.settings.get("currency")
   val reading = ctx.reading.getOrElse(exprReading)
+  // The projected document registers working so its nodes address —
+  // cell formulas interpret through it (refs already resolved).
+  val url = ctx.docUrl.getOrElse("opelan:working/sheet")
+  val cache = ctx.runtimeCache()
+  cache.putWorking(url, d)
   grid((List(deleteControlsRow(d, sheetId)) ++
       d.childrenOf(sheetId).map(r =>
         rowView(d, sheetId, r, isHRow(d, r), currency, reading,
-          ctx.termName)) :+
+          ctx.termName, cache, url)) :+
       row(controls(action(sheetId, "add-row", txt("+")))))*)
 }
 
@@ -63,10 +69,11 @@ private def deleteControlsRow(
 private def rowView(
     doc: Document[NodeData], sheetId: Int, rowId: Int,
     header: Boolean, currency: Option[String], reading: RuleReading,
-    nameOf: ExternalNodeReference => Option[String])
+    nameOf: ExternalNodeReference => Option[String],
+    cache: RuntimeCache, docUrl: String)
     : DetachedNode[NodeData] = {
   val cells = doc.childrenOf(rowId).map(cid =>
-    cellView(doc, cid, header, currency, reading, nameOf))
+    cellView(doc, cid, header, currency, reading, nameOf, cache, docUrl))
   val left =
     if (header) List(controls())
     else List(controls(action(rowId, "remove-row", txt("−"))))
@@ -87,10 +94,11 @@ private def formulaRow(
 private def cellView(
     doc: Document[NodeData], cellId: Int,
     header: Boolean, currency: Option[String], reading: RuleReading,
-    nameOf: ExternalNodeReference => Option[String])
+    nameOf: ExternalNodeReference => Option[String],
+    cache: RuntimeCache, docUrl: String)
     : DetachedNode[NodeData] =
   mkCell(header, cellId,
-    valueOf(doc, cellId, currency, reading, nameOf))
+    valueOf(doc, cellId, currency, reading, nameOf, cache, docUrl))
 
 private def formulaCell(
     doc: Document[NodeData], cellId: Int,

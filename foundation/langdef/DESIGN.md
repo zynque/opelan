@@ -8,7 +8,7 @@ declares it), a
 `means` rule set, view bindings, and an input grammar. `langDefDoc`
 encodes a def as a typed `lang:` document; `langDefFromDocument` reads
 it back recoveringly; `compileRules` (in
-[`../means/engine/`](../means/engine/DESIGN.md) — deprecated, being
+[`../means/compile/`](../means/compile/DESIGN.md) — deprecated, being
 replaced by `../interpreter`) turns the rules into a
 total parser over the lexicon's recovery; and `DefLanguage` turns a def
 into a live `Language`. A

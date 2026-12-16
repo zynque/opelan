@@ -1,4 +1,4 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means.print
 
 import opelan.foundation.document._
 import opelan.foundation.grammar.toDetached

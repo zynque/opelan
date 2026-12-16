@@ -1,4 +1,4 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means.compile
 
 import munit.FunSuite
 import opelan.foundation.document._

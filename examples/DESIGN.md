@@ -27,9 +27,8 @@ rule); `+`, `-`, `*`, `/` with precedence-aware printing; `ref:N`
 references stored as `Ref(Apply, Internal)` (so "go to definition" is the
 ordinary ref jump); and grouping by tree structure. Its `edit`,
 `print`, and `eval` views derive from the def's rules —
-`printViewWith` and `evalView` (`foundation/means/engine` — deprecated;
-the eval path is migrating to `foundation/interpreter`, see PLAN,
-*The interpretation path*) — over a
+`printViewWith` (`foundation/means/print`) and `evalView`
+(`foundation/langdef/EvalView` — the interpretation path, PLAN) — over a
 total, recovering parser, and every piece of the view tree carries its
 source id. Evaluation resolves refs through the
 enclosing document — a referenced cell's own subtree is evaluated,
@@ -40,7 +39,7 @@ the def's syntax names `standard`, the shared leaf vocabulary
 `foundation/langdef/syntax/StandardLexicon`, its `where` terms
 `number`/`ref`/… in `standardTerms`), and the literal tokens derive
 from the rules — `withLiterals` composes them where a direct parse
-needs the table (`foundation/means/engine/LiteralLexicon`).
+needs the table (`foundation/means/compile/LiteralLexicon`).
 
 `exprDoc` is the seed document — the `lang: expression` text itself,
 the same outline the editor surface renders (`dialect` /

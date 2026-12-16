@@ -3,7 +3,7 @@
 The parsing substrate: total, recovering, scannerless combinators.
 [`means` rules](../means/DESIGN.md) are a notation *over* these
 combinators — compiled to combinator compositions, never a separate
-parser (see [`../means/engine/DESIGN.md`](../means/engine/DESIGN.md)).
+parser (see [`../means/compile/DESIGN.md`](../means/compile/DESIGN.md)).
 An operator table is one meta-combinator (`precedenceTable`, in
 `Precedence`/`Operators`), not a format feature.
 

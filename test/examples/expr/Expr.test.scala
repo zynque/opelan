@@ -6,7 +6,7 @@ import opelan.foundation.document.store._
 import opelan.foundation.document.typed._
 import opelan.foundation.document.Detached._
 import opelan.foundation.language.applyDocText
-import opelan.foundation.means.engine.{evalNode, leafText, printWith}
+import opelan.foundation.means.print.{leafText, printWith}
 import opelan.foundation.view.ViewTree
 
 class ExprSuite extends munit.FunSuite {
@@ -21,45 +21,6 @@ class ExprSuite extends munit.FunSuite {
 
   private def parse(input: String): DetachedNode[NodeData] =
     lang.parse(input).getOrElse(fail(s"no parse: $input"))
-
-  // The derived evaluator's contract: evalNode over the document a
-  // parse commits — a ref names a real node id in the same document.
-  private def eval(text: String): Either[(String, Int), NodeData] = {
-    val doc = buildDocument(parse(text))
-    evalNode(exprReading.semantics, exprTerms,
-      doc, doc.rootId, Set(doc.rootId))
-  }
-
-  // (1 + 2) - (3 - 4)  ==  4
-  test("eval computes integer results") {
-    assertEquals(eval("1 + 2 - (3 - 4)"), Right(NodeData.IntData(4)))
-    assertEquals(eval("-7"), Right(NodeData.IntData(-7)))
-    assertEquals(eval("1 - 2 - 3"), Right(NodeData.IntData(-4)))
-  }
-
-  test("eval keeps integers integral and floats decimal") {
-    assertEquals(eval("4 * 5"), Right(NodeData.IntData(20)))
-    assertEquals(eval("4 * 1.2"), Right(NodeData.FloatData(4.8)))
-    assertEquals(eval("1 + 0.5"), Right(NodeData.FloatData(1.5)))
-  }
-
-  test("division produces a float and fails at zero") {
-    assertEquals(eval("8 / 2"), Right(NodeData.FloatData(4.0)))
-    assert(eval("1 / 0").isLeft)
-  }
-
-  test("refs evaluate through the document") {
-    // ref:1 + 1 — post-order ids: the ref leaf is id 0, the literal
-    // sibling id 1, the add root id 2. The ref evaluates the literal.
-    assertEquals(eval("ref:1 + 1"), Right(NodeData.IntData(2)))
-    assert(eval("ref:7").isLeft)
-    // A ref to itself reports a cycle rather than diverging.
-    assert(eval("ref:0").isLeft)
-  }
-
-  test("eval is blocked by gaps") {
-    assert(eval("1 + x").isLeft)
-  }
 
   // The derived printer over the parsed tree (printViewWith's string
   // sibling — the same rule set and tiers drive the document's `print`
@@ -94,7 +55,7 @@ class ExprSuite extends munit.FunSuite {
     assert(languageForDoc(doc, seeded).isDefined)
     assertEquals(
       lang.render("eval", doc).map(ViewTree.flatten),
-      Right("4\ninterpret: 4"))
+      Right("4"))
     assertEquals(
       lang.render("print", doc).map(ViewTree.flatten),
       Right("1 + 2 - (3 - 4)"))
@@ -104,7 +65,7 @@ class ExprSuite extends munit.FunSuite {
     val doc = applyDocText(exprSampleDoc, langFor, "1 + abc").toOption.get
     assertEquals(
       gaps(lang.render("eval", doc).toOption.get),
-      List("abc", "interpret: abc"))
+      List("abc"))
     assertEquals(
       gaps(lang.render("print", doc).toOption.get), List("abc"))
   }
@@ -114,18 +75,13 @@ class ExprSuite extends munit.FunSuite {
     val cid = contentId(doc).get
     assertEquals(
       lang.render("eval", doc),
-      Right(ViewTree.block(
-        ViewTree.from(cid, ViewTree.txt("4")),
-        ViewTree.from(cid, ViewTree.txt("interpret: 4")))))
-    // A gap blocking eval points at the node holding it.
+      Right(ViewTree.from(cid, ViewTree.txt("4"))))
+    // A gap blocking eval shows at the content node.
     val gappy = applyDocText(exprSampleDoc, langFor, "1 + abc").toOption.get
-    val gapId = gappy.nodes.indexWhere(_.data == NodeData.GapData("abc"))
     val gcid = contentId(gappy).get
     assertEquals(
       lang.render("eval", gappy),
-      Right(ViewTree.block(
-        ViewTree.from(gapId, ViewTree.gap("abc")),
-        ViewTree.from(gcid, ViewTree.gap("interpret: abc")))))
+      Right(ViewTree.from(gcid, ViewTree.gap("abc"))))
   }
 
   test("the derived print view prints text the rules read back") {

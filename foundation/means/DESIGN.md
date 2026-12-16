@@ -1,7 +1,7 @@
 # `foundation/means/` — the `means` rule notation (in progress)
 
-> **Deprecated mechanism.** The engine behind this notation
-> (`engine/`) is being replaced by the interpretation runtime in
+> **Deprecated mechanism.** The evaluator behind this notation
+> was replaced by the interpretation runtime in
 > [`../interpreter`](../interpreter/DESIGN.md): rules' meaning terms
 > become *open meanings* under named perspectives, and builtins
 > become natives (`Referent.Native` in [`../native`](../native/DESIGN.md)).
@@ -95,7 +95,7 @@ mul(a, b)`), so choosing a notation means choosing which rule set prints
 the view — *Polysyntactic* as data.
 
 How a meaning term evaluates, and how rules compile to grammar
-combinators: [`engine/DESIGN.md`](engine/DESIGN.md). How rules are
+combinators: [`compile/DESIGN.md`](compile/DESIGN.md). How rules are
 stored in a `lang:` document:
 [`../langdef/DESIGN.md`](../langdef/DESIGN.md).
 
@@ -116,7 +116,7 @@ transitionally for readers with no language context (code- and
 text-written rules); it leaves once every meaning enters through a
 language-aware input. (The machinery: `MeaningInput.scala` in
 [`../langdef`](../langdef/DESIGN.md) and `Desugar.scala` in
-[`engine/`](engine/DESIGN.md).)
+this directory.)
 
 **Precedence is an ordered list**, tightest first — the PEMDAS card,
 not binding-power numbers and not inferred. Associativity defaults to

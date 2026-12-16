@@ -105,8 +105,14 @@ and nothing migrates.
    then resolve for real; the step-1 shim dissolves. Also pulls in
    `NodeData.Import` arms for `internalizeRefs`/
    `extractExternalized`. *Visible:* a user-authored definition
-   computes. *Deletes:* `foundation/means/engine` (`evalTerm`,
-   `Compile`, `Print`) — evaluation is now interpretation.
+   computes. *Deleted:* `foundation/means/engine` — the evaluator
+   (`Semantics`/`evalNode`) and its dual-run oracle are gone;
+   evaluation is now interpretation end to end (expr docs and sheet
+   cells alike). The surviving machinery landed where it belongs:
+   rule→grammar compilation in `means/compile/`, derived printing in
+   `means/print/` (until a `print` perspective replaces it),
+   meaning-desugaring at `means/` root, and the means-era arithmetic
+   address table in `foundation/native/Arithmetic.scala`.
 3. **Shape-derived universal editor.** `Shape → editor view`, a
    pure function over `Type` (no interpreter dependency): Product
    as labeled fields, Sum as a variant chooser plus the chosen

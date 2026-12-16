@@ -75,7 +75,7 @@ case class Pattern(pieces: List[Piece]) {
 }
 
 // What a pattern stands for — a term, evaluated
-// (foundation/means/engine/DESIGN.md, *A meaning is a term,
+// (foundation/means/compile/DESIGN.md, *A meaning is a term,
 // evaluated*): `add(a, b)` applies a construct of
 // the defined language; a bare `a` reads as `use(a)`, the bound tree
 // itself; a phrase like `a / 100` desugars at entry — read with the

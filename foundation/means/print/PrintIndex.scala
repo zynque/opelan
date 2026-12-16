@@ -1,7 +1,8 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means.print
 
 import opelan.foundation.document._
 import opelan.foundation.grammar.Associativity
+import opelan.foundation.means.compile.operatorAssoc
 import opelan.foundation.means._
 
 // The rule-derived lookup both printers share (`printWith` over

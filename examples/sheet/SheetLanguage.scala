@@ -21,7 +21,8 @@ private val exprStore: Store =
 object SheetLanguage extends DefLanguage(
     sheetDef, sheetImpls,
     ref => languageForRef(ref, exprStore),
-    dd => Some(languageFromDef(dd))) {
+    dd => Some(languageFromDef(dd, exprStore)),
+    store = exprStore) {
 
   // The demo's app: a small household budget. Cells are positional;
   // formula refs are `ref` constructs (`ref > column, row`) resolved

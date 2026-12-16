@@ -87,7 +87,7 @@ flowchart TB
     Language["language/<br/>Language trait · text surface<br/>TextSession · InputSessions · GapRetry"]
     Interpreter["interpreter/<br/>document fold · perspectives<br/>open-meaning evaluation"]
     Native["native/<br/>seeded foundational vocabulary"]
-    Means["means/ (deprecated)<br/>pattern means meaning rules<br/>engine/ eval+compile · text/ rule syntax"]
+    Means["means/ (deprecated)<br/>pattern means meaning rules<br/>compile/ rule→grammar · print/ derived · text/ rule syntax"]
     Grammar["grammar/<br/>scannerless recovering combinators<br/>incremental packrat (Memo, ParseSession)"]
     View["view/<br/>ViewTree · SourceRef provenance · Verbosity"]
     Version["version/<br/>version DAG (itself a document) · LSCA merge base"]

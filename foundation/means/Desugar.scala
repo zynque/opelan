@@ -1,8 +1,8 @@
-package opelan.foundation.means.engine
+package opelan.foundation.means
 
 import opelan.foundation.document._
 import opelan.foundation.grammar._
-import opelan.foundation.means._
+import opelan.foundation.means.compile._
 
 // The decided meaning desugar (foundation/means/DESIGN.md, *Phrases
 // desugar at entry*): a displayed phrase parses through the language's own rules
