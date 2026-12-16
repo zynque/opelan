@@ -22,8 +22,12 @@ private[langdef] def ruleFromDoc(
     resolve: ExternalNodeReference => Option[LanguageDef], id: Int): Rule =
   doc.childrenOf(id).headOption.flatMap(i => strOf(doc, i))
     .map(t => readRuleOrGap(t).copy(id = Some(id))).getOrElse {
+      // Trailing `Bind` leaves under `pattern` are the slot table —
+      // not pieces — the decode's positional index into placeholders.
       val pattern = entriesOf(doc, id, "pattern").headOption
         .map(p => Pattern(doc.childrenOf(p)
+          .filter(cid => metaConsOf(doc, cid)
+            .exists(Set("placeholder", "literal")))
           .map(pieceFrom(doc, url, version, _))))
         .getOrElse(Pattern(Nil))
       val meaning = entriesOf(doc, id, "meaning").headOption
@@ -104,8 +108,9 @@ private def kindRef(
   externalRefOf(doc, id).orElse(doc.getNode(id).map(_.data).flatMap {
     case NodeData.Ref(_, NodeData.RefTarget.Internal(t)) =>
       Some(ExternalNodeReference(url, version, t))
-    // A named construct node's ref is its declaration: the first
-    // meaning-position node that carries the name.
+    // A named construct node's ref is the `definition` declaring it —
+    // the link pass writes the same ref; an unlinked doc resolves by
+    // name.
     case NodeData.StringData(s) =>
       termIds.get(s).map(ExternalNodeReference(url, version, _))
     case _ => None
@@ -125,6 +130,8 @@ private def kindName(
       ambientTermOf(r).map(_.name)
         .orElse(resolve(r).flatMap(d => d.vocabulary
           .find(t => t.ref.exists(sameNode(_, r))).map(_.name)))
+        .orElse(if (r.documentUrl == url) defTermName(doc, r.nodeId)
+          else None)
         .orElse(definitionName(doc, r.nodeId)).getOrElse("")
     case None    => strOf(doc, id).getOrElse("")
   }
@@ -146,7 +153,14 @@ private def constraintFrom(
   val cs = doc.childrenOf(id)
   if (cs.length < 2) None
   else {
-    val names = cs.init.flatMap(strOf(doc, _))
+    // A linked constraint's placeholder children bind their pieces —
+    // the name reads back through the piece's projected name leaf;
+    // unlinked docs carry the name string itself.
+    val names = cs.init.flatMap(cid => doc.getNode(cid).map(_.data) match {
+      case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(t))) =>
+        definitionName(doc, t)
+      case _ => strOf(doc, cid)
+    })
     val (term, ref) = externalRefOf(doc, cs.last) match {
       // A linked term — the import indirection resolves it like any
       // other construct use. Its printed name comes from the ambient
@@ -161,7 +175,7 @@ private def constraintFrom(
           .getOrElse(""), Some(r))
       case None => doc.getNode(cs.last).map(_.data) match {
         case Some(NodeData.Ref(_, NodeData.RefTarget.Internal(t))) =>
-          (strOf(doc, t).getOrElse(""),
+          (defTermName(doc, t).orElse(strOf(doc, t)).getOrElse(""),
             Some(ExternalNodeReference(url, version, t)))
         case Some(NodeData.StringData(s)) => (s, lexicalRefs.get(s))
         case _                            => ("", None)

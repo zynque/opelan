@@ -2,13 +2,10 @@ package opelan.examples.expr
 
 import opelan.foundation.document._
 import opelan.foundation.document.typed.makeTyped
-import opelan.foundation.interpreter.{
-  Referent, addDefRef, divDefRef, mulDefRef, subDefRef}
 import opelan.foundation.langdef._
 import opelan.foundation.langdef.doc.{
   docImportsRef, docTitleRef, langDefFromDocument}
 import opelan.foundation.language.applyDocText
-import opelan.foundation.native.{arithmeticReferents, intsDef}
 
 // The expression language's identity ref — the URL its `lang:`
 // document lives at. A constant the document and its decoded def
@@ -85,9 +82,9 @@ val exprReading: RuleReading =
 // to look up its vocabulary entry in the canonical encoding; documents
 // store the entry's ref, and readers match on it — so a construct
 // renamed in its lang: document keeps working (node ids are never
-// reused). A `*`/`+` node refs the rule-declared literal piece inside
-// the definition document — the rule's meaning interprets it to
-// `mul`/`add` at eval. Refs anchored in a different document — the
+// reused). A `*`/`+` node applies the `definition` node declaring the
+// construct inside the definition document — the rule's meaning
+// interprets it to `mul`/`add` at eval. Refs anchored in a different document — the
 // def doc a user edits, where new declarations land on fresh ids —
 // resolve to their names through the document resolver
 // (ViewContext.termName).
@@ -100,24 +97,3 @@ lazy val exprTerms: Map[String, ExternalNodeReference] =
 // fallback DefLanguage.termTag gives.
 def exprTag(term: String): NodeData =
   exprReading.tag(term)
-
-// The step-1 shim (PLAN, the interpretation path): this document's
-// operator anchors resolve straight to the arithmetic natives, so the
-// interpreter evaluates expr documents without decoding the def —
-// real def decode (step 2) dissolves it. `-` dispatches on arity so
-// `-n`'s authored meaning agrees too; the remaining authored
-// semantics still can't resolve.
-lazy val exprNativeSeeds: Map[String, Map[Int, Referent]] = {
-  val seeded = Map(
-    "+" -> addDefRef, "*" -> mulDefRef, "/" -> divDefRef)
-    .flatMap { case (term, defRef) =>
-      exprTerms.get(term).flatMap(anchor =>
-        arithmeticReferents.get(defRef.nodeId)
-          .map(anchor.nodeId -> _)) }
-  val minus = exprTerms.get("-").map(anchor => anchor.nodeId ->
-    intsDef(subDefRef, {
-      case List(n) => -n
-      case ns      => ns.reduce(_ - _)
-    })._2)
-  Map(exprTypeRef.documentUrl -> (seeded ++ minus.toList))
-}

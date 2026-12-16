@@ -3,7 +3,8 @@
 **Dialect definitions as documents** — the bootstrap path, and
 *Frictionless* in practice. A `LanguageDef` (`LanguageDef.scala`) is a
 dialect as data: identity, a vocabulary of node terms (derived from the
-rules — each term's first meaning occurrence is its declaration), a
+rules — a term's anchor is the `definition` node whose pattern
+declares it), a
 `means` rule set, view bindings, and an input grammar. `langDefDoc`
 encodes a def as a typed `lang:` document; `langDefFromDocument` reads
 it back recoveringly; `compileRules` (in
@@ -48,8 +49,8 @@ definition machinery (see
 nodes (`glued` marking unspaced adjacency), the meaning as its term
 subtree (`doc/RuleEncode`, `doc/RuleDocDecode`, `doc/RuleLink`). Like
 every construct use, a meaning names its constructor by reference:
-`add(a, b)` is a node whose data refers to `add`'s term entry — a
-declared term's first meaning occurrence, or the ambient ref it
+`add(a, b)` is a node whose data refers to `add`'s definition — an
+apply-ref to the `definition` node declaring it, or the ambient ref it
 names: foundation natives and placeholders are ambient
 (`ambientRefs`/`ambientTermOf`, built on `foundationalOf` +
 `placeholderOf`), and a ref into another definition's document names

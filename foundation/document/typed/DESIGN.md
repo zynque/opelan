@@ -21,17 +21,19 @@ Untyped documents are "raw".
 Content never displays a dialect construct by name. A node applying `mul`
 (or `vocabulary`, `term`, `row`) has as its data a `Ref(Apply, Internal)` to
 an import entry. That entry is a `Ref(Use, External)` to the construct's
-declaration in its `lang:` document — the first meaning-position node
-that builds it in the rules (`a × b means mul(a, b)` declares `mul`;
-every later occurrence, and every document use, is a reference to that
-node). A construct's identity is that address, and readers match on it
+`definition` node in its `lang:` document — a construct's identity is
+the definition that declares it (`a × b means mul(a, b)` is the
+definition of `×`; its spellings — `×`, `times` — are projections of
+that identity, so no particular spelling is referenced at a use). The
+entry's target is that address, and readers match on it
 (`termOf`, `DefDocReader.cons`), never on a string. Renaming a construct
-therefore edits one node, its declaration, and every use, in every
+therefore edits one leaf — the declared literal in its pattern — and
+every use, in every
 document, picks up the new name. The editor shows each use
 projectionally: the resolved name in bold, with the raw `&n` beside it.
-References *within* a definition are plain internal refs to the
-declaring node, for example a meaning's second `mul` to the first, an
-operator to the term it builds, or a `use` operand to its pattern piece.
+References *within* a definition are plain internal refs — a term use
+applies the `definition` node declaring it, a `use` operand binds its
+pattern piece.
 Def documents carry no `vocabulary` section once rules can declare the
 terms — constructs via construct-application patterns, leaf terms via
 `where` bindings, and meanings only ever reference, never declare. The

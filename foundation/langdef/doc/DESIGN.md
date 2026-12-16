@@ -18,8 +18,10 @@ The `lang:` document format for a `LanguageDef`/rule set
   pieces are `placeholder`/`literal` nodes with a `glued` marker when
   the source wrote them unspaced; the meaning is the term subtree.
 - **`RuleLink`** — points each meaning's `use`/`source`/`builtin`/
-  `literal` operand at the placeholder piece node it names, so a
-  placeholder rename heals every use. (The `source`/`builtin`/`literal`
+  `literal` operand at the placeholder piece node it names, and each
+  term use at the `definition` node declaring it — a construct's
+  identity is its definition, so a rename or a projection change
+  heals every use. (The `source`/`builtin`/`literal`
   operands are the old meaning builtins — being replaced by
   meta-construct refs and natives; `use` survives.)
 - **`DefDocText`** — the `lang:` document's text surface

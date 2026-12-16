@@ -11,8 +11,8 @@ import opelan.foundation.langdef._
 // meta constructs (`term`, `vocabulary`, `definition` …) are imported
 // from
 // lang: language, and references *within* the definition (a `use`
-// operand to its placeholder piece, a construct to its declaring
-// meaning node) are internal refs to the defining node. Only the
+// operand to its placeholder piece, a construct to the `definition`
+// node declaring it) are internal refs to the defining node. Only the
 // definition's own names and literal syntax
 // are strings. Sets and op maps sort so the bytes are deterministic.
 //

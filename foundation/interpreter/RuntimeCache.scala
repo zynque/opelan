@@ -23,9 +23,14 @@ case class RuntimeCache(
     var store: Store,
     documentCaches: mutable.Map[(String, Int), RuntimeDocumentCache] = mutable.Map.empty,
     // Referents a document cache is born with, keyed by document url:
-    // seeded vocabularies, and the step-1 shim resolving a dialect
-    // doc's construct anchors to natives without def decode.
-    nativeSeeds: Map[String, Map[Int, Referent]] = Map.empty) {
+    // seeded vocabularies — the placeholder registry's Any-typed
+    // anchors the type fold reassembles through.
+    nativeSeeds: Map[String, Map[Int, Referent]] = Map.empty,
+    // The runtime's type decode — seeded by the host because the meta
+    // vocabulary a `definition` subtree is written in lives in
+    // langdef. The default reads nothing.
+    typePerspective: Perspective[Either[BadDefinition, Type]] =
+      missingTypePerspective) {
 
   private def withNativeSeeds(
       cache: RuntimeDocumentCache): RuntimeDocumentCache = {

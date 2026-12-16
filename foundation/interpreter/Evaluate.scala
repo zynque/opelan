@@ -1,5 +1,6 @@
 package opelan.foundation.interpreter
 
+import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData
 import opelan.foundation.document.ExternalNodeReference
 
@@ -20,6 +21,7 @@ def evaluateMeaning(meaning: Meaning,
   meaning.data match {
     case NodeData.Ref(_, NodeData.RefTarget.External(`useDefRef`)) => getArgumentAtIndex(meaning, arguments)
     case NodeData.Ref(_, NodeData.RefTarget.External(`quoteDefRef`)) => getSingularChild(meaning)
+    case NodeData.Ref(_, NodeData.RefTarget.External(`formDefRef`)) => getFormedNode(meaning, arguments, perspective, visiting, cache)
     case NodeData.Ref(_, NodeData.RefTarget.External(ref)) => evaluateReferent(ref, meaning, arguments, perspective, visiting, cache)
     case _ => meaning
   }
@@ -36,9 +38,11 @@ def evaluateReferent(ref: ExternalNodeReference,
   val referent = dereferenceExternal(ref, visiting, cache)
   referent match {
     case Referent.Definition(t) =>
-      applyDefMeaning(ref, t, Map.empty, evaluatedArgs, perspective, visiting, cache)
+      applyDefMeaning(ref, t, Map.empty, evaluatedArgs, perspective,
+        visiting, cache)
     case Referent.Native(t, natives) =>
-      applyDefMeaning(ref, t, natives, evaluatedArgs, perspective, visiting, cache)
+      applyDefMeaning(ref, t, natives, evaluatedArgs, perspective,
+        visiting, cache)
     case Referent.Gap(gap) => gapMeaning(gap)
   }
 }
@@ -49,14 +53,18 @@ def evaluateReferent(ref: ExternalNodeReference,
 //
 // for evaluation/execution, the native perspective will generally be used
 //
-// For user-defined constructs, natives will be empty
+// For user-defined constructs, natives will be empty — their
+// perspective coverage lives in t.meanings (a decoded def's
+// type-meaning is synthesized at decode). No declared meaning and
+// no impl is a missing-seed gap.
 def applyDefMeaning(ref: ExternalNodeReference, t: Type, natives: Map[ExternalNodeReference, NodeInterpreter],
                     args: Vector[Meaning], perspective: ExternalNodeReference, visiting: Set[ExternalNodeReference], cache: RuntimeCache): Meaning =
   t.meanings.get(perspective) match {
     case Some(m) => evaluateMeaning(m, args, perspective, visiting, cache)
     case None => natives.get(perspective) match {
       case Some(impl) => impl.interpret(ref, args.toList)
-      case None => gapMeaning(InterpretationGap.MissingPerspective(t.definition, perspective))
+      case None => gapMeaning(
+        InterpretationGap.MissingPerspective(t.definition, perspective))
     }
   }
 
@@ -71,6 +79,18 @@ def getArgumentAtIndex(meaning: Meaning, arguments: Vector[Meaning]): Meaning = 
     case _ => gapMeaning(InterpretationGap.ExpectedSingleChildWithIntData(meaning))
   }
 }
+
+// form(head, children*) — constructs a detached node from an
+// evaluated head (a ref carried as data, e.g. quote's child) and
+// evaluated children: the term-level way to build an application
+// form without applying it.
+def getFormedNode(meaning: Meaning, arguments: Vector[Meaning],
+    perspective: ExternalNodeReference,
+    visiting: Set[ExternalNodeReference], cache: RuntimeCache): Meaning =
+  meaning.children.map(evaluateMeaning(_, arguments, perspective, visiting, cache)) match {
+    case head :: rest => DetachedNode(head.data, rest)
+    case Nil => gapMeaning(InterpretationGap.ExpectedSingleChild(meaning))
+  }
 
 def getSingularChild(meaning: Meaning): Meaning = {
   meaning.children match {

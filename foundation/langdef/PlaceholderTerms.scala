@@ -3,6 +3,7 @@ package opelan.foundation.langdef
 import opelan.foundation.document._
 import opelan.foundation.document.typed.sameNode
 import NodeShape._
+import opelan.foundation.interpreter._
 import opelan.foundation.means.engine.{foundationalOf, foundationRefs}
 import opelan.foundation.means.{lexicalRefs, lexicalTermOf}
 
@@ -91,6 +92,29 @@ val placeholderRefs: Map[String, ExternalNodeReference] =
 def placeholderOf(
     ref: ExternalNodeReference): Option[PlaceholderTerm] =
   placeholderTerms.find(t => sameNode(t.ref, ref))
+
+// The placeholder doc's seeded referents: each placeholder is an
+// Any-typed native whose seeded type-meaning reassembles a node to
+// its own construct ref (the structural projection the type decode
+// reads). `literal` also carries the one eval impl a means builtin
+// needs — its evaluated operand IS the literal.
+val placeholderReferents: Map[Int, Referent] =
+  placeholderTerms.map { t =>
+    val natives: Map[ExternalNodeReference, NodeInterpreter] =
+      Map(typePerspectiveRef -> typeProjection(t.ref)) ++ (
+        t.name match {
+          case "literal" => Map(evalPerspectiveRef -> new NodeInterpreter {
+            def interpret(ref: ExternalNodeReference,
+                children: List[Meaning]): Meaning =
+              children.headOption.getOrElse(
+                gapMeaning(InterpretationGap.EvaluationError(
+                  "literal: no operand")))
+          })
+          case _ => Map.empty[ExternalNodeReference, NodeInterpreter]
+        })
+    t.ref.nodeId -> Referent.Native(
+      Type(Shape.Any, t.ref, Map.empty), natives)
+  }.toMap
 
 // Every ambient name → ref: the foundation primitives, the builtin
 // lexical terms (`where` binds them by ref — LexicalRefs), and the

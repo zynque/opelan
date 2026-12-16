@@ -15,9 +15,10 @@ import opelan.foundation.means.text._
 // name until a link pass points them at the piece node), `quote`
 // keeps its desugared subtree (a quoted gap is a phrase the set
 // couldn't yet read), and
-// a construct's data is its name — the first occurrence in doc order
-// is the term's declaration, so a document of the defined language
-// references that node by id. The binding list stays
+// a construct's data is its name until the link pass points it at the
+// `definition` node declaring it — a construct's identity is its
+// definition, so documents of the defined language apply that node by
+// ref. The binding list stays
 // tiers of pattern texts and examples stay input/expected pairs.
 //
 // `meta` supplies meta-construct data: `pending` inside a def-doc
@@ -102,10 +103,10 @@ private[langdef] def meaningTermNode(
 }
 
 // A construct meaning's node data: its external ref when the term
-// belongs to another document, its bare name otherwise — a local
-// construct carries its name in every occurrence, and the first
-// occurrence in doc order IS the term's declaration (there is no
-// vocabulary section; identity derives positionally at read).
+// belongs to another document, its bare name otherwise — the link
+// pass points a local name at the `definition` node declaring it
+// (there is no vocabulary section; identity is the declaring rule's
+// node).
 private def constructData(
     m: Meaning, tag: String, url: String): NodeData =
   m.reference match {

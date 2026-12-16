@@ -137,10 +137,11 @@ class LangDefDocSuite extends FunSuite {
   }
 
   test("renaming a term entry renames the meanings that use it") {
-    // The meaning's data is the entry's ref, never the name — so the
-    // decoded tag follows a rename (same healing as document uses).
+    // The meaning's data is the def's ref, never the name — so the
+    // decoded tag follows a rename of the term's spelling (the literal
+    // piece's name leaf — the projection, not the identity).
     // `pair` is locally declared (its pattern is a construct
-    // application), so it has a renameable local entry — the
+    // application), so it has a renameable local definition — the
     // arithmetic terms are foundational references, not local terms.
     val localRules = exprReading.rules.copy(rules =
       exprReading.rules.rules :+ readRuleOrGap("pair(a, b) means pair(a, b)"))
@@ -150,7 +151,14 @@ class LangDefDocSuite extends FunSuite {
       syntax = decodedExprDef.syntax.map(s => s.copy(rules = Some(localRules))))
     val doc = langDefDoc(local)
     val pairId = termRefs(withTermRefs(local))("pair").nodeId
-    val renamed = updateNodeData(pairId, s("couple"), doc).toOption.get
+    // The literal piece's name leaf under the definition's pattern —
+    // renaming it renames the term (the def node keeps the identity).
+    val nameLeaf = doc.childrenOf(pairId)
+      .filter(metaConsOf(doc, _).contains("pattern"))
+      .flatMap(doc.childrenOf)
+      .filter(metaConsOf(doc, _).contains("literal"))
+      .flatMap(doc.childrenOf).head
+    val renamed = updateNodeData(nameLeaf, s("couple"), doc).toOption.get
     val d = langDefFromDocument(
       decodedExprDef.typeRef.documentUrl, renamed)
     assert(d.syntax.get.rules.get.rules
@@ -286,17 +294,12 @@ class LangDefDocSuite extends FunSuite {
       Some(ExternalNodeReference(url, 0, aPiece)))
     // And the language really parses with the stored meaning —
     // the pattern is still `a - b`, so `5 - 3` builds the `-`
-    // construct node, whose new meaning interprets as `a / 100`.
+    // construct node — an apply-ref to the `a - b` definition node —
+    // whose new meaning interprets as `a / 100`.
     val parsed = languageFromDef(
       langDefFromDocument(url, updated)).parse("5 - 3").get
     assertEquals(parsed.data,
-      NodeData.applyRef(ExternalNodeReference(url, 0,
-        doc.childrenOf(doc.childrenOf(ruleNodeIds(doc)(4))
-          .find(metaConsOf(doc, _).contains("pattern")).get)
-          .find(id => metaConsOf(doc, id).contains("literal") &&
-            doc.childrenOf(id).exists(k =>
-              doc.getNode(k).exists(_.data == NodeData.StringData("-"))))
-          .get)))
+      NodeData.applyRef(ExternalNodeReference(url, 0, ruleId)))
   }
 
   test("a meaning field re-edit reparses through its input session") {

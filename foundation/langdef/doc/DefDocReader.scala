@@ -16,8 +16,8 @@ private class DefDocReader(
     url: String = "", version: Int = 0,
     resolve: ExternalNodeReference => Option[LanguageDef] = _ => None) {
 
-  // Term name → its declaration node's id: the first meaning-position
-  // node carrying that name (the def's derived vocabulary anchors).
+  // Term name → the `definition` node declaring it: a construct's
+  // identity is its definition — apply-refs anchor there.
   lazy val termIds: Map[String, Int] = deriveTermIds(doc, root)
 
   def data(id: Int): Option[NodeData] = doc.getNode(id).map(_.data)

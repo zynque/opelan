@@ -5,13 +5,13 @@ import opelan.foundation.document._
 import opelan.foundation.document.store._
 import opelan.foundation.document.typed._
 import opelan.foundation.interpreter._
+import opelan.foundation.langdef.defRuntimeCache
 import opelan.foundation.langdef.doc.{docImportsRef, docTitleRef}
-import opelan.foundation.native.seededRuntimeCache
 
-// The step-1 dual-run path (PLAN, the interpretation path): working
-// documents evaluate through the interpreter — registered versionless
-// in the runtime cache, their construct refs chasing import entries
-// into the expr lang doc, whose anchors the seeded natives resolve.
+// The interpretation path (PLAN, step 2): working documents evaluate
+// through the interpreter — registered versionless in the runtime
+// cache, their construct refs chasing import entries into the expr
+// lang doc, whose defs decode to Types for real.
 class ExprInterpretSuite extends munit.FunSuite {
 
   private val lang = languageFromDef(decodedExprDef)
@@ -19,7 +19,7 @@ class ExprInterpretSuite extends munit.FunSuite {
 
   private def interpretDoc(doc: Document[NodeData]): Meaning = {
     val (store, _) = Store.empty.put(exprTypeRef.documentUrl, exprDoc)
-    val cache = seededRuntimeCache(store, exprNativeSeeds)
+    val cache = defRuntimeCache(store)
     cache.putWorking(url, doc)
     interpret(
       ExternalNodeReference(url, workingVersion,

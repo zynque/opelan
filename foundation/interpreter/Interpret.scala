@@ -66,11 +66,19 @@ def interpretNode(ref: ExternalNodeReference,
     case NodeData.Ref(NodeData.RefKind.Bind,
         NodeData.RefTarget.External(targetRef)) =>
       bindMeaning(targetRef)
-    // TODO: RefKind.Use vs RefKind.Apply?
-    case NodeData.Ref(_, NodeData.RefTarget.Internal(targetId)) =>
+    // A use is transparent: its meaning is the target node's own
+    // folded meaning (an imports entry resolves to what it names).
+    case NodeData.Ref(NodeData.RefKind.Use,
+        NodeData.RefTarget.Internal(targetId)) =>
+      interpretInDocument(ref.copy(nodeId = targetId), perspective,
+        visiting, documentCache, cache)
+    case NodeData.Ref(NodeData.RefKind.Use,
+        NodeData.RefTarget.External(targetRef)) =>
+      interpretRef(targetRef, perspective, visiting, cache)
+    case NodeData.Ref(NodeData.RefKind.Apply, NodeData.RefTarget.Internal(targetId)) =>
       val referent = dereferenceInternal(targetId, visiting, documentCache, cache)
       applyInterpreter(referent, ref, perspective, visiting, documentCache, cache)
-    case NodeData.Ref(_, NodeData.RefTarget.External(targetRef)) =>
+    case NodeData.Ref(NodeData.RefKind.Apply, NodeData.RefTarget.External(targetRef)) =>
       val referent = dereferenceExternal(targetRef, visiting, cache)
       applyInterpreter(referent, ref, perspective, visiting, documentCache, cache)
     case value => DetachedNode.leaf(value)
@@ -118,9 +126,11 @@ def dereferenceInternal(targetNodeId: Int,
           case NodeData.Ref(NodeData.RefKind.Bind,
               NodeData.RefTarget.External(targetRef)) =>
             dereferenceExternal(targetRef, visiting + ref, cache)
-          case NodeData.Ref(_, _) =>
-            interpretNodeAsType(ref, visiting + ref, cache)
-          case _ => Referent.Gap(InterpretationGap.ExpectedDefinition(ref))
+          // Any other node is a definition — apply-refs anchor at the
+          // `definition` node itself; a target that isn't one has no
+          // referent. Not `visiting + ref`: the fold adds this node
+          // itself.
+          case _ => interpretNodeAsType(ref, visiting, cache)
         }
     }
   }
@@ -128,15 +138,33 @@ def dereferenceInternal(targetNodeId: Int,
   documentCache.referents.getOrElseUpdate(targetNodeId, dereference())
 }
 
+// A referent target is a `definition` node — the anchor of every
+// construct. The node's type-fold decodes to its Type; a target that
+// doesn't read as a definition is simply not a referent (a stale or
+// hand-anchored ref gaps `ExpectedDefinition` — the anchor is wrong,
+// not the enclosing node).
 def interpretNodeAsType(ref: ExternalNodeReference,
                         visiting: Set[ExternalNodeReference],
-                        cache: RuntimeCache): Referent = {
-  val result = typePerspective.run(interpretRef(ref, typePerspective.id, visiting, cache))
-  result match {
-    case Right(typ) => Referent.Definition(typ)
-    case Left(gap) => Referent.Gap(InterpretationGap.BadTypeDefinition(ref, gap))
+                        cache: RuntimeCache): Referent =
+  cache.documentCacheFor(ref) match {
+    case None => Referent.Gap(InterpretationGap.MissingDocument(ref.documentUrl))
+    case Some(_) =>
+      cache.typePerspective.run(
+        interpretRef(ref, typePerspectiveRef, visiting, cache)) match {
+        case Right(typ) => Referent.Definition(typ.copy(
+          definition = ref,
+          // Synthesize the type-meaning — `form(quote(def),
+          // use(0), …)`: an application evaluates to "applies this
+          // definition" — the projection the def decode reads. A
+          // declared type-meaning wins (++).
+          meanings = Map(typePerspectiveRef -> selfProjectionMeaning(
+            ref, arityOf(typ))) ++ typ.meanings))
+        case Left(BadDefinition.NotDefinition) =>
+          Referent.Gap(InterpretationGap.ExpectedDefinition(ref))
+        case Left(bad) =>
+          Referent.Gap(InterpretationGap.BadTypeDefinition(ref, bad))
+      }
   }
-}
 
 def applyInterpreter(referent: Referent,
                     ref: ExternalNodeReference,
@@ -155,9 +183,11 @@ def applyInterpreter(referent: Referent,
   referent match {
     case Referent.Definition(t) =>
       val children = interpretChildren()
-      applyDefMeaning(ref, t, Map.empty, children, perspective, visiting, cache)
+      applyDefMeaning(ref, t, Map.empty, children, perspective,
+        visiting, cache)
     case Referent.Native(t, natives) =>
       val children = interpretChildren()
-      applyDefMeaning(ref, t, natives, children, perspective, visiting, cache)
+      applyDefMeaning(ref, t, natives, children, perspective,
+        visiting, cache)
     case Referent.Gap(gap) => gapMeaning(gap)
   }

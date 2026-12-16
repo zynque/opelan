@@ -5,13 +5,13 @@ import opelan.foundation.document.{DetachedNode, ExternalNodeReference,
 import opelan.foundation.document.store.Store
 import opelan.foundation.interpreter._
 import opelan.foundation.means.engine.{evalView, valueText}
-import opelan.foundation.native.seededRuntimeCache
 import opelan.foundation.view.ViewTree._
 
-// The step-1 dual-run (PLAN, the interpretation path): the eval pane
-// shows the means engine's result beside the interpreter's — the old
-// engine the comparison oracle, the new machine resolving constructs
-// through seeded natives until def decode lands (step 2).
+// The dual-run (PLAN, the interpretation path): the eval pane shows
+// the means engine's result beside the interpreter's — the old engine
+// the comparison oracle, the new machine resolving constructs through
+// real def decode (typePerspective seeded with the meta-vocabulary
+// reader + placeholder referents).
 def dualEvalView(
     reading: RuleReading,
     termName: ExternalNodeReference => Option[String],
@@ -19,7 +19,7 @@ def dualEvalView(
     nativeSeeds: Map[String, Map[Int, Referent]])(
     doc: Document[NodeData], id: Int,
     docUrl: Option[String]): DetachedNode[NodeData] = {
-  val cache = seededRuntimeCache(store, nativeSeeds)
+  val cache = defRuntimeCache(store, nativeSeeds)
   // The shown document is live and unversioned: registered under the
   // working slot so its nodes address like any document's.
   val url = docUrl.getOrElse("opelan:working/unnamed")

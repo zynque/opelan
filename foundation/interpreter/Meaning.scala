@@ -21,6 +21,7 @@ trait NodeInterpreter {
   def interpret(ref: ExternalNodeReference, children: List[Meaning]): Meaning
 }
 
+// TODO: Rename to PerspectiveRunner
 trait Perspective[T] {
   def id: ExternalNodeReference
   def run(meaning: Meaning): T

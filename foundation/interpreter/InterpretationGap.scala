@@ -4,7 +4,13 @@ import opelan.foundation.document.ExternalNodeReference
 import opelan.foundation.document.DetachedNode
 import opelan.foundation.document.NodeData.GapData
 
-case class BadDefinition(message: String)
+// A type decode's failure: the folded node isn't a `definition` at
+// all (the referent walk keeps climbing to an enclosing one), or it
+// is but malformed (a genuine decode error — the walk stops).
+enum BadDefinition {
+  case NotDefinition
+  case Malformed(message: String)
+}
 
 enum InterpretationGap {
   case MissingNode(ref: ExternalNodeReference)

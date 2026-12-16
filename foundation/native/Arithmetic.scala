@@ -31,11 +31,13 @@ def intsDef(defRef: ExternalNodeReference, f: List[Int] => Int): (Int, Referent)
   }
   defRef.nodeId -> Referent.Native(
     Type(Shape.Product(List(intDefRef, intDefRef)), defRef, Map.empty),
-    Map(evalDefRef -> impl))
+    Map(evalPerspectiveRef -> impl,
+      typePerspectiveRef -> typeProjection(defRef)))
 }
 
 val arithmeticReferents: Map[Int, Referent] = Map(
-  intDefRef.nodeId -> Referent.Native(intType, Map.empty),
+  intDefRef.nodeId -> Referent.Native(intType,
+    Map(typePerspectiveRef -> typeProjection(intDefRef))),
   intsDef(addDefRef, _.sum),
   intsDef(subDefRef, _.reduce(_ - _)),
   intsDef(mulDefRef, _.product),
