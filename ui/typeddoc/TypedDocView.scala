@@ -4,7 +4,7 @@ import org.scalajs.dom
 import opelan.foundation.document._
 import opelan.foundation.document.store._
 import opelan.foundation.document.typed._
-import opelan.foundation.langdef.autoUpdateEnabled
+import opelan.foundation.langdef.{autoUpdateEnabled, shapeEditView}
 import opelan.examples.languageForDoc
 import opelan.ui.fp._
 import opelan.ui.fp.Dsl._
@@ -44,12 +44,14 @@ private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
   // requested view — e.g. its definition was edited — fall back to the
   // language's default perspective rather than rendering an error.
   val lang = languageForDoc(m.doc, m.store)
-  val active: Option[String] = m.view match {
+  val active: Option[DocView] = m.view match {
+    case DocView.Universal  => Some(DocView.Universal)
     case DocView.Derived(n) => lang match {
       case Some(l) if l.views.contains(n) ||
-          (n == "edit" && l.offersEdit)   => Some(n)
-      case Some(l)                        => l.defaultView.orElse(Some(n))
-      case None                           => Some(n)
+          (n == "edit" && l.offersEdit)   => Some(DocView.Derived(n))
+      case Some(l)                        => l.defaultView
+        .map(DocView.Derived(_)).orElse(Some(DocView.Derived(n)))
+      case None                           => Some(DocView.Derived(n))
     }
     case _ => None
   }
@@ -72,8 +74,11 @@ private def derivedPane(m: TypedDocModel): View[TypedDocInput] = {
         s"min-height: 0; outline: none; background: ${theme.surface}; " +
         s"color: ${theme.text};" + hidden(active.isEmpty))),
     events = Map("keydown" -> keydown, "click" -> click))(
-    active.toList.map(name =>
-      if (name == "edit") editPane(m) else derivedBody(name, m)))
+    active.toList.map {
+      case DocView.Derived("edit") => editPane(m)
+      case DocView.Derived(n)      => derivedBody(n, m)
+      case _                       => universalBody(m)
+    })
 }
 
 // The `edit` view is a language's free-text editing surface: the
@@ -111,6 +116,16 @@ private def editPane(m: TypedDocModel): View[TypedDocInput] = {
     case None => derivedBody("edit", m)
   }
 }
+
+// The universal editor's pane: the shape-derived view over the doc's
+// content root — the store is the whole resolution context it needs.
+private def universalBody(m: TypedDocModel): View[TypedDocInput] =
+  el("div",
+    style(s"flex: 1; overflow: auto; padding: 12px; " +
+      s"background: ${theme.surface}; color: ${theme.text};"))(
+    body(contentId(m.doc).map(id =>
+      Right(shapeEditView(m.store)(m.doc, id, m.docUrl)))
+      .getOrElse(Left("untyped document has no content"))))
 
 private def derivedBody(name: String, m: TypedDocModel): View[TypedDocInput] = {
   val rendered = languageForDoc(m.doc, m.store)
@@ -153,13 +168,16 @@ private def toolbar(m: TypedDocModel): View[TypedDocInput] =
 private def viewLabel(m: TypedDocModel): String =
   m.view match {
     case DocView.Editor     => "raw tree"
+    case DocView.Universal  => "editor"
     case DocView.Derived(n) => n
   }
 
 private def viewItems(m: TypedDocModel): Vector[MenuItem[TypedDocInput]] = {
   def item(label: String, v: DocView): MenuItem[TypedDocInput] =
     MenuItem(label, TypedDocInput.SwitchView(v), active = m.view == v)
-  Vector(item("raw tree", DocView.Editor)) ++
+  Vector(
+    item("raw tree", DocView.Editor),
+    item("editor", DocView.Universal)) ++
     languageForDoc(m.doc, m.store).toList.flatMap(l =>
       Option.when(l.offersEdit && !l.views.contains("edit"))(
         item("edit", DocView.Derived("edit"))).toList ++

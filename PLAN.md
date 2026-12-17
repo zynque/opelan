@@ -121,6 +121,17 @@ and nothing migrates.
    Becomes every definition's default `edit` meaning — pointed at
    the def vocabulary it is the definition-authoring editor.
    *Visible:* a live structured editor for any declared type.
+   *Landed:* the `editor` surface is in the view dropdown for every
+   document (`DocView.Universal`): `foundation/langdef/ShapeEditView`
+   resolves each node's head to its Type through the runtime cache
+   and lays out by shape — Product as labeled field rows, Sum as a
+   variant chooser, ListOf as add/remove/move rows, leaves as
+   literal inputs, unfilled slots as gaps with insert affordances.
+   Edits ride universal channels: `input` commits fall back to the
+   structural leaf parser when no input grammar exists, and
+   `shape:`-prefixed structural commands (`ShapeEditAction`) run
+   before any language handler. Sum/ListOf arms are written but
+   dormant — the def decode only produces Product today.
 4. **View perspective + UI vocabulary.** A `view` perspective whose
    carrier is `ViewTree`, plus `foundation/native` defs (`text`,
    `row`, `column`, `button`, …) whose view-natives emit view

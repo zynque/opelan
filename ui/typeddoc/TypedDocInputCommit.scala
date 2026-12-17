@@ -4,7 +4,7 @@ import opelan.examples.{implsFor, languageForDoc}
 import opelan.foundation.document._
 import opelan.foundation.document.typed._
 import opelan.foundation.langdef.{
-  commitMetaInput, enclosingRuleId, Impls}
+  commitMetaInput, enclosingRuleId, shapeAction, Impls}
 import opelan.foundation.langdef.doc.{
   langDefFromDocument, linkRuleUses, metaConsOf}
 import opelan.foundation.language.docText
@@ -26,7 +26,11 @@ private[typeddoc] def commitInputText(
   (commitMetaInput(m.doc, m.docUrl.getOrElse(""), id, text,
       m.inputSessions, metaImpls(m, id))
     .orElse(languageForDoc(m.doc, m.store)
-      .flatMap(_.commitInput(id, text, m.inputSessions)))) match {
+      .flatMap(_.commitInput(id, text, m.inputSessions)))
+    // The universal editor's last resort: leaf data by the structural
+    // editor's own parser — a document with no language still edits.
+    .orElse(Some(DetachedNode.leaf(NodeDataText.parseEdit(text)),
+      m.inputSessions))) match {
     case Some((content, _)) if unchangedInput(m.doc, id, content) =>
       Update(m)
     case Some((content, sessions)) =>
@@ -57,8 +61,9 @@ private[typeddoc] def commitInputText(
 private[typeddoc] def commitActionInput(
     m: TypedDocModel, id: Int,
     command: String): Update[TypedDocModel, TypedDocOutput, TypedDocInput] =
-  languageForDoc(m.doc, m.store)
-    .flatMap(_.commitAction(id, command, m.doc)) match {
+  (shapeAction(m.doc, id, command)
+    .orElse(languageForDoc(m.doc, m.store)
+      .flatMap(_.commitAction(id, command, m.doc)))) match {
     case Some(d) =>
       val msg = "Document updated"
       Update(

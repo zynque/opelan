@@ -85,9 +85,13 @@ class TypedDocInputSuite extends munit.FunSuite {
     assert(u.out.isEmpty)
   }
 
-  test("CommitInputText on a doc with no input grammar reports it") {
+  // The universal editor's floor: a document with no language still
+  // takes input commits — the leaf parses as node data (the structural
+  // editor's own parser).
+  test("CommitInputText on a doc with no input grammar writes leaf data") {
     val u = typedDocUpdate(init, TypedDocInput.CommitInputText(0, "x"))
-    assert(u.state.status.contains("input grammar"))
-    assert(u.out.exists(_.isInstanceOf[TypedDocOutput.Status]))
+    assertEquals(u.state.doc.getNode(0).map(_.data),
+      Some(NodeData.StringData("x"): NodeData))
+    assert(u.out.contains(TypedDocOutput.DocChanged(u.state.doc)))
   }
 }

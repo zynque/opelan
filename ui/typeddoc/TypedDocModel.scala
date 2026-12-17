@@ -13,6 +13,10 @@ import opelan.ui.editor.{DocPush, EditorOutput, SelectTarget, SyncedHistory}
 // live in the sidebar while editing.
 enum DocView {
   case Editor
+  // The shape-derived universal editor: slots, variant choices, and
+  // list rows laid out from each node's Type — available for every
+  // document, language or not.
+  case Universal
   case Derived(name: String)
 }
 

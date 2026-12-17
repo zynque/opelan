@@ -2,7 +2,10 @@
 
 `TypedDoc`: the workbench's typed-document pane. It composes
 [`DocumentEditor`](../editor/DESIGN.md) as a child and offers several
-surfaces (`DocView`): **Editor** (structural), **Text** (a `Managed`
+surfaces (`DocView`): **Editor** (structural), **Universal** (the
+shape-derived editor — `foundation/langdef/ShapeEditView` lays out
+each node's slots by its `Type`'s `Shape`; commits ride the
+universal `shape:`-action and leaf-parse channels), **Text** (a `Managed`
 CodeMirror surface bound to `docText`/`applyDocText` —
 [`foundation/language`](../../foundation/language/DESIGN.md)), and
 **Derived** views offered by the document's language (`print`, `eval`,
