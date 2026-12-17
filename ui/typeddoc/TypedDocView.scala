@@ -9,14 +9,14 @@ import opelan.examples.languageForDoc
 import opelan.ui.fp._
 import opelan.ui.fp.Dsl._
 import opelan.ui.text.CodeMirror
+import opelan.ui.view._
 import opelan.ui.widgets._
 
 private val theme = Theme.dark
 
-// Pure view: a toolbar choosing the editing surface and a second bar
-// for the document actions, a split body — the
-// structural editor on the left, the language's live derived views in
-// the sidebar on the right — and a status bar. The editor mount stays
+// Pure view: a toolbar choosing the surface and a second bar for the
+// document actions, one pane — the structural editor or the selected
+// derived view — and a status bar. The editor mount stays
 // mounted in every mode; hiding with display:none keeps the child's
 // DOM — and its focus/edit state — intact. The `edit` derived view
 // mounts the marked text surface (remounting only when textEpoch
@@ -28,8 +28,7 @@ def typedDocView(m: TypedDocModel): View[TypedDocInput] =
     docBar(m),
     el("div", style("flex: 1; display: flex; min-height: 0;"))(
       editorPane(m),
-      derivedPane(m),
-      typedDocSidebar(m)),
+      derivedPane(m)),
     statusBar(m))
 
 private def editorPane(m: TypedDocModel): View[TypedDocInput] =
@@ -122,6 +121,20 @@ private def derivedBody(name: String, m: TypedDocModel): View[TypedDocInput] = {
       s"background: ${theme.surface}; color: ${theme.text};"))(
     body(rendered))
 }
+
+// A rendered view tree: gaps show as chips, and fragments tagged with
+// SourceRef provenance select their producing node when clicked.
+private def body(
+    r: Either[String, DetachedNode[NodeData]]): View[TypedDocInput] =
+  r match {
+    case Right(tree) =>
+      viewTree(tree,
+        id => TypedDocInput.SelectSource(id),
+        (id, t) => TypedDocInput.CommitInputText(id, t),
+        (id, c) => TypedDocInput.CommitAction(id, c))
+    case Left(err)   =>
+      el("span", style(s"color: ${theme.danger};"))(text(s"error: $err"))
+  }
 
 // Line 1: which surface fills the pane, then what the document is.
 // `view` is a dropdown over every surface — the structural editor

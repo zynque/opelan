@@ -18,11 +18,10 @@ dialects and lang: docs, whose `eval` is the definition summary). A
 load always opens on this surface — `edit` where the language offers it
 (`Language.offersEdit`), else the language's `defaultView` (a sheet's
 `sheet`), so end-user applications come up without the editing split.
-Derived views also
-stay live in a sidebar while editing. Shown alone, a derived view is the *app* surface — the
-spreadsheet without the machinery — with two exits: **Raw** (this
-document's representation) and **Definition** (F12: follow the type ref
-to the dialect document — the app's implementation). Notable
+The surfaces are chosen from the `view` dropdown on the first chrome
+line; the second line carries the document actions — **Go to
+Definition** (F12: follow the type ref to the dialect document — the
+app's implementation) and the update controls. Notable
 mechanics:
 
 - The editor child stays mounted in every view (`display:none`),
