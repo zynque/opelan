@@ -109,8 +109,12 @@ object ViewTree {
       (if (text.isEmpty) "?" else text) + children.map(flatten).mkString
     case DetachedNode(NodeData.StringData(tag), children)
         if tag.startsWith("styled:") =>
-      children.map(flatten).mkString
-    case DetachedNode(NodeData.StringData(tag), children) if tags(tag) =>
+      children.map {
+        case DetachedNode(NodeData.StringData(s), Nil) => s
+        case k                                         => flatten(k)
+      }.mkString
+    case DetachedNode(NodeData.StringData(tag), children)
+        if tags(tag) && children.nonEmpty =>
       val sep = tag match {
         case "block" | "grid" => "\n"
         case "row"            => "\t"

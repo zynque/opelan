@@ -22,15 +22,21 @@ import TypedDocOutput._
 // (internalizeRefs).
 private[typeddoc] def commitInputText(
     m: TypedDocModel, id: Int,
-    text: String): Update[TypedDocModel, TypedDocOutput, TypedDocInput] =
-  (commitMetaInput(m.doc, m.docUrl.getOrElse(""), id, text,
-      m.inputSessions, metaImpls(m, id))
-    .orElse(languageForDoc(m.doc, m.store)
-      .flatMap(_.commitInput(id, text, m.inputSessions)))
-    // The universal editor's last resort: leaf data by the structural
-    // editor's own parser — a document with no language still edits.
-    .orElse(Some(DetachedNode.leaf(NodeDataText.parseEdit(text)),
-      m.inputSessions))) match {
+    text: String): Update[TypedDocModel, TypedDocOutput, TypedDocInput] = {
+  // The universal editor formats leaves with NodeDataText (unquoted
+  // strings) and commits through its inverse; derived views commit
+  // through the language's projected input grammar.
+  val parsed =
+    if (m.view == DocView.Universal)
+      Some(DetachedNode.leaf(NodeDataText.parseEdit(text)), m.inputSessions)
+    else
+      commitMetaInput(m.doc, m.docUrl.getOrElse(""), id, text,
+          m.inputSessions, metaImpls(m, id))
+        .orElse(languageForDoc(m.doc, m.store)
+          .flatMap(_.commitInput(id, text, m.inputSessions)))
+        .orElse(Some(DetachedNode.leaf(NodeDataText.parseEdit(text)),
+          m.inputSessions))
+  parsed match {
     case Some((content, _)) if unchangedInput(m.doc, id, content) =>
       Update(m)
     case Some((content, sessions)) =>
@@ -54,6 +60,7 @@ private[typeddoc] def commitInputText(
       Update(m.copy(status = "No input grammar"),
         Vector(Status("No input grammar")))
   }
+}
 
 // An `action:` element's command: the document's language interprets
 // it as a whole-document edit (Language.commitAction — a sheet's

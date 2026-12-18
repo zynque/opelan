@@ -94,4 +94,30 @@ class TypedDocInputSuite extends munit.FunSuite {
       Some(NodeData.StringData("x"): NodeData))
     assert(u.out.contains(TypedDocOutput.DocChanged(u.state.doc)))
   }
+
+  test("SelectSource in Universal view stays in Universal view") {
+    val loaded = typedDocUpdate(
+      init.copy(store = seeded),
+      TypedDocInput.Load(SheetLanguage.sampleDoc)).state
+    val univ = typedDocUpdate(
+      loaded, TypedDocInput.SwitchView(DocView.Universal)).state
+    val price = cellId(univ.doc, 1, 2)
+    val clicked = typedDocUpdate(univ, TypedDocInput.SelectSource(price)).state
+    assertEquals(clicked.view, DocView.Universal)
+    assertEquals(clicked.pushedSelect.map(_.nodeId), Some(price))
+  }
+
+  test("CommitInputText in Universal view commits plain string data") {
+    val loaded = typedDocUpdate(
+      init.copy(store = seeded),
+      TypedDocInput.Load(SheetLanguage.sampleDoc)).state
+    val univ = typedDocUpdate(
+      loaded, TypedDocInput.SwitchView(DocView.Universal)).state
+    val item = cellId(univ.doc, 1, 0)
+    val u = typedDocUpdate(
+      univ, TypedDocInput.CommitInputText(item, "Oranges"))
+    assertEquals(u.state.view, DocView.Universal)
+    assertEquals(u.state.doc.getNode(item).map(_.data),
+      Some(NodeData.StringData("Oranges"): NodeData))
+  }
 }

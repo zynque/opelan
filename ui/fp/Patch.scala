@@ -63,7 +63,14 @@ private def patchAttrs(
     newA: Map[String, String]): Unit = {
   (oldA.keySet -- newA.keySet).foreach(el.removeAttribute)
   newA.foreach { (k, v) =>
-    if (oldA.get(k) != Some(v)) el.setAttribute(k, v)
+    if (oldA.get(k) != Some(v)) {
+      el.setAttribute(k, v)
+      // Once typed into, an input's dirty value ignores setAttribute.
+      if (k == "value") el match {
+        case inp: dom.HTMLInputElement if inp.value != v => inp.value = v
+        case _ => ()
+      }
+    }
   }
 }
 

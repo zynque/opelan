@@ -1,6 +1,8 @@
 package opelan.foundation.langdef
 
 import opelan.examples.expr.{decodedExprDef, exprDoc, exprTypeRef}
+import opelan.examples.markdown.MarkdownLanguage
+import opelan.examples.sheet.SheetLanguage
 import opelan.examples.{exprSampleDoc, languageFromDef}
 import opelan.foundation.document._
 import opelan.foundation.document.store._
@@ -103,6 +105,30 @@ class ShapeEditSuite extends munit.FunSuite {
       .getOrElse(fail("no choose"))
     assertEquals(updated.getNode(cid).map(_.data),
       Some(NodeData.applyRef(variant): NodeData))
+  }
+
+  test("sheet and markdown universal views show term names instead of node ids") {
+    val fullStore = store
+      .put(SheetLanguage.typeRef.documentUrl, SheetLanguage.langDoc)._1
+      .put(MarkdownLanguage.typeRef.documentUrl, MarkdownLanguage.langDoc)._1
+
+    val sheetDoc = SheetLanguage.sampleDoc
+    val sheetText = flatten(shapeEditView(fullStore)(
+      sheetDoc, contentId(sheetDoc).get, None))
+    assert(!sheetText.contains("&"), s"raw ref leaked in sheet view:\n$sheetText")
+    assert(sheetText.contains("sheet"))
+    assert(sheetText.contains("hrow"))
+    assert(sheetText.contains("ref"))
+    assert(sheetText.contains("column"))
+
+    val mdDoc = MarkdownLanguage.sampleDoc
+    val mdText = flatten(shapeEditView(fullStore)(
+      mdDoc, contentId(mdDoc).get, None))
+    assert(!mdText.contains("&"), s"raw ref leaked in markdown view:\n$mdText")
+    assert(mdText.contains("markdown"))
+    assert(mdText.contains("list"))
+    assert(mdText.contains("runs"))
+    assert(mdText.contains("bold"))
   }
 
   private def flatten(t: DetachedNode[NodeData]): String =

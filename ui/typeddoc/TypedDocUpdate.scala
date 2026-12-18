@@ -170,8 +170,8 @@ private def step(m: TypedDocModel, input: TypedDocInput): Update[TypedDocModel, 
             case p            => p
           },
           view = m.view match {
-            case DocView.Derived(_) => m.view
-            case _                  => DocView.Editor
+            case DocView.Derived(_) | DocView.Universal => m.view
+            case _                                      => DocView.Editor
           }))
       else Update(m)
 

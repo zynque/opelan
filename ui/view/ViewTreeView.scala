@@ -52,8 +52,12 @@ private def content[I](
   data match {
     case NodeData.StringData(tag) if tag.startsWith("styled:") =>
       els("span", style(roleCss(tag.stripPrefix("styled:"))))(
-        children.map(k => viewTree(k, onSource, onEdit, onAction)))
-    case NodeData.StringData(tag) if ViewTree.tags(tag) =>
+        children.map {
+          case DetachedNode(NodeData.StringData(s), Nil) => text(s)
+          case k => viewTree(k, onSource, onEdit, onAction)
+        })
+    case NodeData.StringData(tag) if ViewTree.tags(tag) &&
+        (children.nonEmpty || tag == "controls") =>
       element(tag,
         children.map(k => viewTree(k, onSource, onEdit, onAction)))
     case NodeData.StringData(tag) if children.nonEmpty =>
@@ -86,11 +90,17 @@ private def actionView[I](
     id: Int, command: String,
     label: List[DetachedNode[NodeData]],
     onSource: Int => I, onEdit: (Int, String) => I,
-    onAction: (Int, String) => I): View[I] =
+    onAction: (Int, String) => I): View[I] = {
+  val text = label.map(ViewTree.flatten).mkString
+  val css = if (text.length <= 1) actionIconCss else actionPillCss
   el("button",
-    Map("type" -> "button", "style" -> actionCss),
-    on("click", onAction(id, command)))(
+    Map("type" -> "button", "style" -> css),
+    onEventOpt("click") { e =>
+      e.stopPropagation()
+      Some(onAction(id, command))
+    })(
     label.map(k => viewTree(k, onSource, onEdit, onAction))*)
+}
 
 private def element[I](tag: String, children: Iterable[View[I]]): View[I] =
   tag match {
@@ -100,13 +110,13 @@ private def element[I](tag: String, children: Iterable[View[I]]): View[I] =
     case "heading" =>
       els("div", style("font-weight: bold; margin-bottom: 4px;"))(children)
     case "grid" =>
-      el("table", style("border-collapse: collapse;"))(
+      el("table", style("border-collapse: collapse; align-self: flex-start;"))(
         els("tbody")(children.map(asRow)))
     case "row" => els("tr")(children.map(asCell))
     case "cell" => els("td", style(cellCss))(children)
     case "controls" =>
-      els("td", style("border: none; padding: 0 3px; " +
-        "vertical-align: middle; text-align: center;"))(children)
+      els("td", style("border: none; padding: 2px 4px; width: 1%; " +
+        "white-space: nowrap; vertical-align: middle; text-align: center;"))(children)
     case "hcell" =>
       els("th",
         style(cellCss + s" text-align: left; background: ${theme.chrome};"))(children)
@@ -114,10 +124,17 @@ private def element[I](tag: String, children: Iterable[View[I]]): View[I] =
 
 private def cellCss = s"border: 1px solid ${theme.border}; padding: 2px 8px;"
 
-private def actionCss =
-  "border-radius: 50%; width: 18px; height: 18px; padding: 0; " +
-  "line-height: 1; font-size: 12px; border: 1px solid #555; " +
-  s"background: ${theme.chrome}; color: ${theme.text}; cursor: pointer;"
+private def actionBaseCss =
+  "height: 18px; line-height: 1; font-size: 12px; border: 1px solid #555; " +
+  s"background: ${theme.chrome}; color: ${theme.text}; cursor: pointer; " +
+  "margin: 0 1px;"
+
+private def actionIconCss =
+  actionBaseCss + " border-radius: 50%; width: 18px; padding: 0;"
+
+private def actionPillCss =
+  actionBaseCss + " border-radius: 9px; padding: 0 7px; white-space: nowrap; " +
+  "margin: 3px 4px 2px 0;"
 
 // The styles a `styled:` role paints with — the one place a presentation
 // role becomes pixels (a solarized accent each, as the gap chips use).
@@ -293,6 +310,7 @@ private def gapView[I](t: String): View[I] =
 private def annotated[I](v: View[I], id: Int, onSource: Int => I): View[I] = {
   val hasInput = containsInput(v)
   val click: dom.Event => Option[I] = e => {
+    e.stopPropagation()
     if (hasInput) focusContainedInput(e)
     Some(onSource(id))
   }
@@ -327,6 +345,7 @@ private def containsInput[I](v: View[I]): Boolean = v match {
 // keeps the browser's cursor placement.
 private def focusContainedInput(e: dom.Event): Unit = {
   val clicked = e.target.asInstanceOf[dom.Element]
+  if (clicked.closest("button") != null) return
   val box =
     if (clicked.isInstanceOf[dom.HTMLInputElement]) clicked
     else e.currentTarget.asInstanceOf[dom.Element].querySelector("input")

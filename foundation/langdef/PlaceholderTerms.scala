@@ -113,8 +113,14 @@ val placeholderReferents: Map[Int, Referent] =
           case _ => Map.empty[ExternalNodeReference, NodeInterpreter]
         })
     t.ref.nodeId -> Referent.Native(
-      Type(Shape.Any, t.ref, Map.empty), natives)
+      Type(placeholderShape(t.shape), t.ref, Map.empty), natives)
   }.toMap
+
+private def placeholderShape(s: NodeShape): Shape = s match {
+  case NodeShape.Fixed(n) => Shape.Product(List.fill(n)(anyDefRef))
+  case NodeShape.Any      => Shape.ListOf(anyDefRef)
+  case NodeShape.Leaf     => Shape.Product(Nil)
+}
 
 // Every ambient name → ref: the foundation primitives, the builtin
 // lexical terms (`where` binds them by ref — LexicalRefs), and the

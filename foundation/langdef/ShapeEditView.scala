@@ -1,8 +1,8 @@
 package opelan.foundation.langdef
 
 import opelan.foundation.document._
-import opelan.foundation.document.typed.sameNode
-import opelan.foundation.document.store.Store
+import opelan.foundation.document.typed.{externalRefOf, sameNode}
+import opelan.foundation.document.store.{Store, definitionName}
 import opelan.foundation.interpreter._
 import opelan.foundation.langdef.doc.defTermName
 import opelan.foundation.view.ViewTree._
@@ -22,7 +22,7 @@ def shapeEditView(store: Store)(
   val cache = defRuntimeCache(store)
   val url = docUrl.getOrElse("opelan:working/unnamed")
   cache.putWorking(url, doc)
-  block(src(id), nodeView(id, doc, url, cache))
+  nodeView(id, doc, url, cache)
 }
 
 private def nodeView(
@@ -37,13 +37,13 @@ private def nodeView(
           case None    => genericView(id, node, doc, url, cache)
         }
       // A use/bind ref is an indirection, not an application — display
-      // its text; the structural editor owns ref surgery.
+      // its resolved name when known; the structural editor owns ref surgery.
       case NodeData.Ref(_, _) =>
-        from(id, txt(NodeDataText.showEdit(node.data)))
+        from(id, styled("term", txt(refDisplayName(id, node.data, doc, cache))))
       case NodeData.GapData(t) =>
-        input(id, gap(t))
+        input(id, gap(if (t.isEmpty) "" else s"?$t"))
       case _ =>
-        input(id, txt(NodeDataText.showEdit(node.data)))
+        input(id, txt(leafEditText(node.data)))
     }
   }
 
@@ -60,10 +60,10 @@ private def typedView(
       // only when a `where` constrains one; `any` is no information.
       val labeled = elements.exists(r => !sameNode(r, anyDefRef))
       block(
-        from(id, heading(txt(nameOf(t, cache)))),
+        from(id, heading(styled("term", txt(nameOf(t, cache))))),
         grid((0 until slotCount).map(i => {
           val label = if (labeled)
-            List(cell(txt(slotLabel(elements, i, cache))))
+            List(cell(styled("marker", txt(slotLabel(elements, i, cache)))))
           else Nil
           row(label :+
             cell(slotView(children.lift(i), elements.lift(i),
@@ -71,15 +71,20 @@ private def typedView(
         })*))
     case Shape.ListOf(elem) =>
       val children = doc.childrenOf(id)
+      val last = children.length - 1
+      val rows = children.zipWithIndex.map { case (cid, i) =>
+        val buttons =
+          Option.when(i > 0)(action(cid, "shape:up", txt("↑"))).toList ++
+          Option.when(i < last)(action(cid, "shape:down", txt("↓"))).toList ++
+          List(action(cid, "shape:remove", txt("−")))
+        row(
+          controls(buttons*),
+          cell(slotView(Some(cid), Some(elem), i, id, doc, url, cache)))
+      }
+      val body = Option.when(rows.nonEmpty)(grid(rows*)).toList
       block(
-        from(id, heading(txt(nameOf(t, cache)))),
-        grid(children.map(cid => row(
-          controls(
-            action(cid, "shape:up", txt("↑")),
-            action(cid, "shape:down", txt("↓")),
-            action(cid, "shape:remove", txt("−"))),
-          cell(slotView(Some(cid), Some(elem), 0, id, doc, url, cache))))*),
-        flow(action(id, "shape:add", txt("+ row"))))
+        (from(id, heading(styled("term", txt(nameOf(t, cache))))) :: body) :+
+          flow(action(id, "shape:add", txt("+ row")))*)
     case Shape.Sum(variants) =>
       // A sum-typed node's head applies one of the variants — the
       // chooser rewrites it, then the node's own children render as
@@ -89,8 +94,9 @@ private def typedView(
           action(id, s"shape:choose|${refText(v)}",
             txt(nameOfRef(v, cache))))*),
         grid(doc.childrenOf(id).map(cid =>
-          row(cell(txt("")), cell(nodeView(cid, doc, url, cache))))*))
-    case Shape.Any => genericView(id, doc.getNode(id).get, doc, url, cache)
+          row(cell(nodeView(cid, doc, url, cache))))*))
+    case Shape.Any =>
+      namedGenericView(nameOf(t, cache), id, doc.getNode(id).get, doc, url, cache)
   }
 
 // A slot's editor: the filled child renders by its own head's shape; an
@@ -132,14 +138,37 @@ private def slotView(
 }
 
 // A node whose head resolves to no Type (a stale ref, a `use` inside
-// meaning text): its data as a label, its children rendered plainly.
+// meaning text): its resolved name as a label, its children plainly.
 private def genericView(
     id: Int, node: Node[NodeData], doc: Document[NodeData],
     url: String, cache: RuntimeCache): DetachedNode[NodeData] =
+  namedGenericView(refDisplayName(id, node.data, doc, cache), id, node, doc, url, cache)
+
+private def namedGenericView(
+    name: String, id: Int, node: Node[NodeData], doc: Document[NodeData],
+    url: String, cache: RuntimeCache): DetachedNode[NodeData] =
   block(
-    from(id, heading(txt(NodeDataText.showEdit(node.data)))),
+    from(id, heading(styled("term", txt(name)))),
     grid(node.childIds.map(cid =>
-      row(cell(txt("")), cell(nodeView(cid, doc, url, cache))))*))
+      row(cell(nodeView(cid, doc, url, cache))))*))
+
+private def leafEditText(data: NodeData): String = data match {
+  case NodeData.StringData(s) => s
+  case other                  => NodeDataText.showEdit(other)
+}
+
+private def refDisplayName(
+    id: Int, data: NodeData, doc: Document[NodeData],
+    cache: RuntimeCache): String =
+  externalRefOf(doc, id).map(nameOfRef(_, cache))
+    .orElse(data match {
+      case NodeData.Ref(_, NodeData.RefTarget.External(r)) =>
+        Some(nameOfRef(r, cache))
+      case NodeData.Ref(_, NodeData.RefTarget.Internal(target)) =>
+        defTermName(doc, target).orElse(definitionName(doc, target))
+      case _ => None
+    })
+    .getOrElse(NodeDataText.showEdit(data))
 
 private def typeOf(
     target: NodeData.RefTarget, url: String,
@@ -174,7 +203,8 @@ private def nameOfRef(
     .orElse(Option.when(ref.documentUrl == foundationUrl)(
       foundationNames.getOrElse(ref.nodeId, "")).filter(_.nonEmpty))
     .orElse(cache.documentCacheFor(ref).flatMap(dc =>
-      defTermName(dc.document, ref.nodeId)))
+      defTermName(dc.document, ref.nodeId)
+        .orElse(definitionName(dc.document, ref.nodeId))))
     .getOrElse(s"${ref.documentUrl}#${ref.nodeId}")
 
 // The opelan:foundation ids' names — the table is seeded, never read,
